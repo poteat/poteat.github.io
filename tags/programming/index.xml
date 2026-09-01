@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Programming on Codeless Code</title>
+		<link>https://code.lol/tags/programming/</link>
+		<description>Recent content in Programming on Codeless Code</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Sat, 24 Jan 2026 23:39:00 -0800</lastBuildDate>
+		
+			<atom:link href="https://code.lol/tags/programming/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Higher-kinded types in declarative JSX syntax</title>
+				<link>https://code.lol/post/programming/jsx-hkt/</link>
+				<pubDate>Sat, 24 Jan 2026 23:39:00 -0800</pubDate>
+				<guid>https://code.lol/post/programming/jsx-hkt/</guid>
+				<description>&lt;p&gt;I&amp;rsquo;ve oft thought JSX an under-utilized syntax. In the current day, JSX is&#xA;cruelly relegated to frontend component architectures. In my view, there&amp;rsquo;s much&#xA;to explore re using JSX as a way to represent other interesting things.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Declarative MVC via Jotai &amp; React</title>
+				<link>https://code.lol/post/programming/react-jotai-mvc/</link>
+				<pubDate>Wed, 05 Nov 2025 18:30:44 -0800</pubDate>
+				<guid>https://code.lol/post/programming/react-jotai-mvc/</guid>
+				<description>&lt;p&gt;React is a library for declaratively specifying user interfaces. Jotai is a&#xA;complementary library for declaratively modeling state in a monadic way. When&#xA;these are used purposefully, what arises is a very sane MVC architecture built&#xA;with &lt;a href=&#34;https://mcfunley.com/choose-boring-technology&#34;&gt;boring technology&lt;/a&gt; [1].&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Capture Semantics</title>
+				<link>https://code.lol/post/programming/capture-semantics/</link>
+				<pubDate>Wed, 08 Oct 2025 11:09:09 -0700</pubDate>
+				<guid>https://code.lol/post/programming/capture-semantics/</guid>
+				<description>&lt;p&gt;As part of my efforts on &lt;a href=&#34;https://github.com/poteat/ts-unify&#34;&gt;ts-unify&lt;/a&gt;, I&#xA;needed a way to represent &amp;lsquo;capturing&amp;rsquo; and transforming values in a data&#xA;structure from one form to another. This article elucidates those extraction&#xA;semantics.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Towards type-aware declarative codemods via unification</title>
+				<link>https://code.lol/post/programming/towards-declarative-ast-transformation/</link>
+				<pubDate>Sun, 07 Sep 2025 11:13:46 -0700</pubDate>
+				<guid>https://code.lol/post/programming/towards-declarative-ast-transformation/</guid>
+				<description>&lt;p&gt;I&amp;rsquo;ve been playing with codemod transformations for TypeScript using&#xA;&lt;a href=&#34;https://github.com/facebook/jscodeshift&#34;&gt;&lt;code&gt;jscodeshift&lt;/code&gt;&lt;/a&gt; (from Facebook) and&#xA;&lt;a href=&#34;https://github.com/gvergnaud/ts-pattern&#34;&gt;&lt;code&gt;ts-pattern&lt;/code&gt;&lt;/a&gt;. Working closely with&#xA;these has made me want a declarative type-aware codemod engine for TypeScript,&#xA;which I haven&amp;rsquo;t yet been able to find.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Variational Selector Text Stenography</title>
+				<link>https://code.lol/post/programming/llm-injection/</link>
+				<pubDate>Sat, 23 Aug 2025 13:58:16 -0700</pubDate>
+				<guid>https://code.lol/post/programming/llm-injection/</guid>
+				<description>&lt;p&gt;This interactive tool demonstrates a steganographic technique using Unicode variation selectors (&lt;code&gt;U+E0100&lt;/code&gt;-&lt;code&gt;U+E017F&lt;/code&gt;) to encode hidden text within visible strings. By mapping ASCII characters to these invisible codepoints, messages can be embedded undetected - a potential vector for prompt injection attacks whereby LLMs may process hidden instructions.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Kind Reification</title>
+				<link>https://code.lol/post/programming/kind-reification/</link>
+				<pubDate>Tue, 07 Feb 2023 23:17:12 -0800</pubDate>
+				<guid>https://code.lol/post/programming/kind-reification/</guid>
+				<description>&lt;p&gt;The &lt;code&gt;hkt-toolbelt&lt;/code&gt; library introduces kind reification - transforming abstract type-level functions into concrete runtime signatures. This enables point-free programming where compositions like &lt;code&gt;Pipe&amp;lt;[Map&amp;lt;Inc&amp;gt;, Filter&amp;lt;IsEven&amp;gt;, Reduce&amp;lt;Add&amp;gt;]&amp;gt;&lt;/code&gt; become executable functions with 1:1 corresponding types. By bridging TypeScript&amp;rsquo;s type system with runtime code, we can write type-level pipelines that are both type-safe and actually invokable.&lt;/p&gt;&#xA;&lt;blockquote&gt;&#xA;&lt;p&gt;to &lt;strong&gt;reify:&lt;/strong&gt; make (something abstract) more concrete or real.&lt;/p&gt;&#xA;&lt;/blockquote&gt;</description>
+			</item>
+			<item>
+				<title>Point-free Programming via HKTs</title>
+				<link>https://code.lol/post/programming/hkt-tacit/</link>
+				<pubDate>Fri, 11 Mar 2022 09:34:39 -0800</pubDate>
+				<guid>https://code.lol/post/programming/hkt-tacit/</guid>
+				<description>&lt;p&gt;Implementing point-free (tacit) programming patterns in TypeScript using Higher Kinded Types to overcome traditional type system limitations. Point-free style eliminates explicit arguments, composing functions like &lt;code&gt;pipe(map(inc), filter(isEven), reduce(add))&lt;/code&gt; instead of &lt;code&gt;x =&amp;gt; x.map(inc).filter(isEven).reduce(add)&lt;/code&gt;. Through HKT encodings, we achieve true tacit programming where type inference flows through the entire pipeline, enabling cleaner functional abstractions without sacrificing TypeScript&amp;rsquo;s type safety.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Variadic HKT Composition</title>
+				<link>https://code.lol/post/programming/variadic-hkt-composition/</link>
+				<pubDate>Sat, 05 Mar 2022 00:17:15 -0800</pubDate>
+				<guid>https://code.lol/post/programming/variadic-hkt-composition/</guid>
+				<description>&lt;p&gt;Extending Higher Kinded Types with variadic composition patterns, enabling clean functional composition while preserving complete type information. Building on HKT foundations, this explores variadic compositions where &lt;code&gt;Compose&amp;lt;[F, G, H, ...]&amp;gt;&lt;/code&gt; handles arbitrary function chains with full type inference. Using advanced tuple manipulation and distributive conditional types, we achieve compositions like &lt;code&gt;pipe(map, flatten, filter, reduce)&lt;/code&gt; that maintain type safety across any number of transformations - a significant advancement in TypeScript&amp;rsquo;s functional programming capabilities.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Higher Kinded Types in Typescript</title>
+				<link>https://code.lol/post/programming/higher-kinded-types/</link>
+				<pubDate>Thu, 03 Mar 2022 22:18:42 -0800</pubDate>
+				<guid>https://code.lol/post/programming/higher-kinded-types/</guid>
+				<description>&lt;p&gt;A comprehensive introduction to Higher Kinded Types in TypeScript, exploring how to encode and utilize these powerful abstractions from functional programming. HKTs enable type constructors that take other type constructors as arguments - imagine &lt;code&gt;Functor&amp;lt;F&amp;gt;&lt;/code&gt; that works for any &lt;code&gt;F&amp;lt;T&amp;gt;&lt;/code&gt; whether it&amp;rsquo;s &lt;code&gt;Array&amp;lt;T&amp;gt;&lt;/code&gt;, &lt;code&gt;Promise&amp;lt;T&amp;gt;&lt;/code&gt;, or &lt;code&gt;Option&amp;lt;T&amp;gt;&lt;/code&gt;. Through encoding techniques using interface augmentation and symbol keys, we can simulate HKTs in TypeScript, making possible advanced functional patterns like monadic composition and type-safe algebraic structures previously impossible in the language.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Type Guard Composition</title>
+				<link>https://code.lol/post/programming/type-guard-composition/</link>
+				<pubDate>Sun, 14 Nov 2021 12:08:01 -0800</pubDate>
+				<guid>https://code.lol/post/programming/type-guard-composition/</guid>
+				<description>&lt;p&gt;Building composable type guard systems in TypeScript where runtime validation seamlessly integrates with compile-time type narrowing. Type guards like &lt;code&gt;isString(x): x is string&lt;/code&gt; enable safe runtime checks, but composing them requires careful design. This explores combinators for union guards &lt;code&gt;or(isNumber, isString): x is number | string&lt;/code&gt;, intersection guards &lt;code&gt;and(hasName, hasAge): x is Person&lt;/code&gt;, and variadic patterns that preserve type inference. The result: elegant runtime validation that TypeScript&amp;rsquo;s control flow fully understands.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Programs of Length N: Collatz, Chaitin, and Church</title>
+				<link>https://code.lol/post/programming/programs-of-length-n/</link>
+				<pubDate>Fri, 03 Sep 2021 15:12:34 -0700</pubDate>
+				<guid>https://code.lol/post/programming/programs-of-length-n/</guid>
+				<description>&lt;p&gt;How many lambda calculus programs exist with exactly $N$ terms? This exploration dives into deep questions about computational complexity, from counting programs like &lt;code&gt;(λx. x x) (λx. x x)&lt;/code&gt; to analyzing the non-computable &lt;code&gt;BB(N)&lt;/code&gt; busy beaver function that grows faster than any computable sequence. We examine Chaitin&amp;rsquo;s constant $Ω$ and why determining program convergence connects to unsolved problems like the Collatz conjecture &lt;code&gt;collatz(3n + 1)&lt;/code&gt;.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Unchained Tuple Types</title>
+				<link>https://code.lol/post/programming/unchained-tuple-types/</link>
+				<pubDate>Sat, 09 Jan 2021 16:33:40 -0800</pubDate>
+				<guid>https://code.lol/post/programming/unchained-tuple-types/</guid>
+				<description>&lt;p&gt;Using TypeScript&amp;rsquo;s &lt;code&gt;asserts&lt;/code&gt; syntax to create imperative-style type mutations, moving beyond method chaining to more familiar iterative patterns for complex type operations.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>String Deduplication on the Type Level</title>
+				<link>https://code.lol/post/programming/type-level-dedupe/</link>
+				<pubDate>Sat, 09 Jan 2021 15:18:24 -0800</pubDate>
+				<guid>https://code.lol/post/programming/type-level-dedupe/</guid>
+				<description>&lt;p&gt;Solving the classic string deduplication algorithm entirely within TypeScript&amp;rsquo;s type system using literal string types and recursive type manipulation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Chained Tuple Types</title>
+				<link>https://code.lol/post/programming/chained-tuple-types/</link>
+				<pubDate>Tue, 05 Jan 2021 20:23:23 -0800</pubDate>
+				<guid>https://code.lol/post/programming/chained-tuple-types/</guid>
+				<description>&lt;p&gt;TypeScript 4.1&amp;rsquo;s variadic tuple types enable building complex type-safe data structures through method chaining, where each operation expands the chain&amp;rsquo;s type signature at compile time.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Enforcing Function Map Constraints</title>
+				<link>https://code.lol/post/programming/enforcing-function-map-constraints/</link>
+				<pubDate>Wed, 16 Dec 2020 19:41:08 -0800</pubDate>
+				<guid>https://code.lol/post/programming/enforcing-function-map-constraints/</guid>
+				<description>&lt;p&gt;Exploring how to enforce type constraints across function maps in TypeScript, where every function must accept a specific parameter type.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Self Modifying Type Predicates in Typescript</title>
+				<link>https://code.lol/post/programming/self-modifying-type-predicates/</link>
+				<pubDate>Sun, 03 May 2020 19:41:57 -0700</pubDate>
+				<guid>https://code.lol/post/programming/self-modifying-type-predicates/</guid>
+				<description>&lt;p&gt;TypeScript&amp;rsquo;s type predicates can modify the type of &lt;code&gt;this&lt;/code&gt; itself, enabling self-modifying type behavior that approaches dependent types. By implementing &lt;code&gt;is&amp;lt;K extends keyof ShapeTypes&amp;gt;(type: K): this is ShapeTypes[K]&lt;/code&gt; on abstract classes, we achieve compile-time type narrowing where &lt;code&gt;shape.is(&#39;circle&#39;)&lt;/code&gt; transforms the &lt;code&gt;shape&lt;/code&gt; variable&amp;rsquo;s type from &lt;code&gt;Shape&lt;/code&gt; to &lt;code&gt;Circle&lt;/code&gt;, unlocking properties like &lt;code&gt;shape.radius&lt;/code&gt; within conditional blocks.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

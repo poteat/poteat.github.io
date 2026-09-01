@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Capture Semantics - Codeless Code</title>
+	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	<meta name="description" content="">
+		<meta property="og:url" content="https://code.lol/post/programming/capture-semantics/">
+	<meta property="og:site_name" content="Codeless Code">
+	<meta property="og:title" content="Capture Semantics">
+	<meta property="og:description" content="As part of my efforts on ts-unify, I needed a way to represent ‘capturing’ and transforming values in a data structure from one form to another. This article elucidates those extraction semantics.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="post">
+		<meta property="article:published_time" content="2025-10-08T11:09:09-07:00">
+		<meta property="article:modified_time" content="2025-10-08T11:09:09-07:00">
+		<meta property="article:tag" content="Programming">
+		<meta property="article:tag" content="Ast">
+		<meta property="article:tag" content="Meta">
+		<meta property="article:tag" content="Codemod">
+		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="dns-prefetch" href="//fonts.googleapis.com">
+	<link rel="dns-prefetch" href="//fonts.gstatic.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700">
+
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/custom.css">
+
+	<link rel="shortcut icon" href="/favicon.ico">
+		
+		
+</head>
+<body class="body">
+	<div class="container container--outer">
+		<header class="header">
+	<div class="container header__container">
+		
+	<div class="logo">
+		<a class="logo__link" href="/" title="Codeless Code" rel="home">
+			<div class="logo__item logo__text">
+					<div class="logo__title">Codeless Code</div>
+					<div class="logo__tagline">Blog of Alice Poteat</div>
+				</div>
+		</a>
+	</div>
+		
+<nav class="menu">
+	<button class="menu__btn" aria-haspopup="true" aria-expanded="false" tabindex="0">
+		<span class="menu__btn-title" tabindex="-1">Menu</span>
+	</button>
+	<ul class="menu__list">
+		<li class="menu__item">
+			<a class="menu__link" href="/about/">
+				
+				<span class="menu__text">about</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/contact/">
+				
+				<span class="menu__text">Contact</span>
+				
+			</a>
+		</li>
+	</ul>
+</nav>
+
+	</div>
+</header>
+		<div class="wrapper flex">
+			<div class="primary">
+			
+<main class="main" role="main">
+	<article class="post">
+		<header class="post__header">
+			<h1 class="post__title">Capture Semantics</h1>
+			<div class="post__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2025-10-08T11:09:09-07:00">October 08, 2025</time></div></div>
+		</header>
+		<div class="content post__content clearfix">
+			<p>As part of my efforts on <a href="https://github.com/poteat/ts-unify">ts-unify</a>, I
+needed a way to represent &lsquo;capturing&rsquo; and transforming values in a data
+structure from one form to another. This article elucidates those extraction
+semantics.</p>
+<p>Continuation of <a href="../towards-declarative-ast-transformation">prior article</a>.</p>
+<h2 id="basic-capturing">Basic capturing</h2>
+<p>The capture primitive <code>$</code> represents a particlar value to capture from a
+structure.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>In the above example, the &lsquo;capture bag&rsquo; extracted for a input value of
+<code>{ person: { name: &quot;Alice&quot;, age: 200 } }</code> would be <code>{ age: 200 }</code>. This form
+minimally specifies that the key &lsquo;age&rsquo; should exist, but the value could be
+fulfilled by <code>null</code> or <code>undefined</code>, as long as the key is present.</p>
+<p>Extra keys present on the underlying value but not the specified shape are
+ignored.</p>
+<h3 id="multiple-captures">Multiple captures</h3>
+<p>Multiple capture keys simply separately add to the capture bag:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  location: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;location&#34;</span>),
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>So the capture bag becomes: <code>{ age, location }</code> in this case.</p>
+<h3 id="multiple-captures-of-equivalent-capture-term">Multiple captures of equivalent capture term</h3>
+<p>If one capture term with a particular name is present in multiple places in the
+shape pattern, this represents a constraint that the two instances must be the
+same deeply equivalent value.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>  pet<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>So the above matcher only matches if <code>pet.age</code> and <code>person.age</code> are the same
+value.</p>
+<h2 id="implicit-capture-by-key">Implicit capture by key</h2>
+<p>If the capture term is named equivalently to its corresponding key, we may elide
+the invocation of <code>$</code> and leave it as a bare function. The matching engine then
+will implicitly bind that key&rsquo;s value to the corresponding bag entry.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>,
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>This form is equivalent to the one priorly displayed.</p>
+<h2 id="array-element-capture-position">Array element capture position</h2>
+<p>Tuple and array elements may be captured by emplacing the capture term in the
+appropriate slot:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    inventory<span style="color:#333">:</span> [$(<span style="background-color:#fff0f0">&#34;item&#34;</span>)],
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>The above specifier says, &ldquo;only match if the inventory has only one element&rdquo;,
+and &ldquo;extract that element into &lsquo;item&rsquo;&rdquo; - so the resultant capture bag is
+<code>{ item }</code>.</p>
+<h3 id="implicit-array-element-capture">Implicit array element capture</h3>
+<p>In the case of e.g. <code>{ inventory: [$] }</code>, the capture implicitly takes the name
+<code>inventory</code>.</p>
+<h2 id="spread-array-elements">Spread array elements</h2>
+<p>The capture primitive may be used in an array spread case to extract out
+subarrays.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    inventory<span style="color:#333">:</span> [...$(<span style="background-color:#fff0f0">&#34;items&#34;</span>), <span style="background-color:#fff0f0">&#34;pencil&#34;</span>],
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>The above matcher only matches if the last element in inventory is <code>&quot;pencil&quot;</code>,
+and extracts out the prior elements (may result in an empty array) into the
+capture term keyed by <code>&quot;items&quot;</code>.</p>
+<h3 id="implicit-spread-array-elements">Implicit spread array elements</h3>
+<p>Equivalently, <code>{ inventory: [&quot;pencil&quot;, ...$] }</code> would match only if the first
+entry is a <code>&quot;pencil&quot;</code> value, binding to the <code>inventory</code> key in the resultant
+capture bag.</p>
+<h2 id="object-spread-captures">Object spread captures</h2>
+<p>The capture primitive <code>$</code> may also be used in an object spread position. This
+assigns all non-pattern-specified keys into the specified capture term.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    ...$(<span style="background-color:#fff0f0">&#34;attrs&#34;</span>),
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>In this case, the capture term <code>&quot;attrs&quot;</code> is granted all attributes present on
+<code>person</code> except for <code>&quot;name&quot;</code>.</p>
+<h3 id="implicit-object-spread-capture">Implicit object spread capture</h3>
+<p>The <code>$</code> primitive may also be used as a bare object spread.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+</span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
+</span></span><span style="display:flex;"><span>    ...$,
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>});
+</span></span></code></pre></div><p>In this case, the other attributes are emplaced on a key <code>&quot;person&quot;</code> in the
+resultant capture bag.</p>
+<h2 id="full-wildcard">Full wildcard</h2>
+<p>If an explicitly named capture is used directly without being on a subobject,
+that entire object is supplied on the given capture key:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match($(<span style="background-color:#fff0f0">&#34;stuff&#34;</span>));
+</span></span></code></pre></div><p>In line with the other examples, the capture bag becomes <code>{ stuff }</code>, where
+<code>stuff</code> has a value of whatever is passed in.</p>
+<h3 id="implicit-full-wildcard">Implicit full wildcard</h3>
+<p>If a bare <code>$</code> primitive is used, then all keys and values present on the
+provided object becomes entries on the capture bag - in other words, the value
+provided becomes the capture bag itself.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match($);
+</span></span></code></pre></div><p>So in this case, if <code>{ person: { name: &quot;Alice&quot;, age: 200 }}</code> is provided, then
+the underlying capture bag has key <code>&quot;person&quot;</code> with that value.</p>
+<h1 id="destination-transforms">Destination transforms</h1>
+<p>The syntax for matching and resultant transformation can in principle have a 1:1
+correspondence. So a matching pattern can be alternatively interpreted to
+<em>supply</em> mentioned capture terms with their priorly matched value.</p>
+		</div>
+		<footer class="post__footer">
+			
+<div class="post__tags tags clearfix">
+	<svg class="tags__badge icon icon-tag" width="16" height="16" viewBox="0 0 32 32"><path d="M4 0h8s2 0 4 2l15 15s2 2 0 4L21 31s-2 2-4 0L2 16s-2-2-2-4V3s0-3 4-3m3 10a3 3 0 0 0 0-6 3 3 0 0 0 0 6"/></svg>
+	<ul class="tags__list">
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/programming/" rel="tag">programming</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/ast/" rel="tag">ast</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/meta/" rel="tag">meta</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/codemod/" rel="tag">codemod</a>
+		</li>
+	</ul>
+</div>
+		</footer>
+	</article>
+</main>
+
+<div class="authorbox clearfix">
+	<figure class="authorbox__avatar">
+		<img alt="Alice Poteat avatar" src="/img/avatar.png" class="avatar" height="90" width="90">
+	</figure>
+	<div class="authorbox__header">
+		<span class="authorbox__name">About Alice Poteat</span>
+	</div>
+	<div class="authorbox__description">
+		software engineer and flawed human being
+	</div>
+</div>
+
+
+
+			</div>
+			<aside class="sidebar"><div class="widget-search widget">
+	<form class="widget-search__form" role="search" method="get" action="https://google.com/search">
+		<input class="widget-search__field" type="search" placeholder="Search…" value="" name="q" aria-label="Search…">
+		<input class="widget-search__submit" type="submit" value="Search">
+		<input type="hidden" name="sitesearch" value="https://code.lol/">
+	</form>
+</div>
+<div class="widget-recent widget">
+	<h4 class="widget__title">Recent Posts</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-categories widget">
+	<h4 class="widget__title">Categories</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/algorithms/">Algorithms</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/bioinformatics/">Bioinformatics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/mathematics/">Mathematics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/programming/">Programming</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/simulation/">Simulation</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/typescript/">Typescript</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-taglist widget">
+	<h4 class="widget__title">Tags</h4>
+	<div class="widget__content">
+		<a class="widget-taglist__link widget__link btn" href="/tags/ai/" title="Ai">Ai</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/algorithms/" title="Algorithms">Algorithms</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/architecture/" title="Architecture">Architecture</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/ast/" title="Ast">Ast</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/codemod/" title="Codemod">Codemod</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/curves/" title="Curves">Curves</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/cybersecurity/" title="Cybersecurity">Cybersecurity</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/demo/" title="Demo">Demo</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/design-patterns/" title="Design Patterns">Design Patterns</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/dijkstra/" title="Dijkstra">Dijkstra</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/efficiency/" title="Efficiency">Efficiency</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/extensibility/" title="Extensibility">Extensibility</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/factorization/" title="Factorization">Factorization</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/frontend/" title="Frontend">Frontend</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/functional-programming/" title="Functional Programming">Functional Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/javascript/" title="Javascript">Javascript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/lambda-calculus/" title="Lambda Calculus">Lambda Calculus</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/latex/" title="Latex">Latex</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/math/" title="Math">Math</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/mathematica/" title="Mathematica">Mathematica</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/meta/" title="Meta">Meta</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/number-theory/" title="Number Theory">Number Theory</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/parsing/" title="Parsing">Parsing</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/performance/" title="Performance">Performance</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/physics/" title="Physics">Physics</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/point-free/" title="Point-Free">Point-Free</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/programming/" title="Programming">Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/regression/" title="Regression">Regression</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/safety/" title="Safety">Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/strings/" title="Strings">Strings</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/tuples/" title="Tuples">Tuples</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-safety/" title="Type Safety">Type Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-guard/" title="Type-Guard">Type-Guard</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-system/" title="Type System">Type System</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/typescript/" title="Typescript">Typescript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/wip/" title="Wip">Wip</a>
+	</div>
+</div>
+</aside>
+		</div>
+		<footer class="footer">
+	<div class="container footer__container flex">
+		
+		<div class="footer__copyright">
+			&copy; 2026 Codeless Code.
+			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
+		</div>
+	</div>
+</footer>
+	</div>
+<script async defer src="/js/menu.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
+</body>
+</html>

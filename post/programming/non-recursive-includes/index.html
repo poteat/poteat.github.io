@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>A non-recursive type-level inclusion operator - Codeless Code</title>
+	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	<meta name="description" content="">
+		<meta property="og:url" content="https://code.lol/post/programming/non-recursive-includes/">
+	<meta property="og:site_name" content="Codeless Code">
+	<meta property="og:title" content="A non-recursive type-level inclusion operator">
+	<meta property="og:description" content="A performance-optimized, non-recursive implementation of a type-level array inclusion operator in TypeScript. By leveraging tuple spread syntax and conditional types instead of recursive patterns, we achieve Includes&lt;[1, 2, 3], 2&gt; evaluation in O(1) type instantiation depth rather than O(n). This technique improves compile-time performance for large tuple operations, avoiding TypeScript’s recursion depth limits while maintaining the same type-level guarantees.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="post">
+		<meta property="article:published_time" content="2022-08-27T16:37:21-07:00">
+		<meta property="article:modified_time" content="2022-08-27T16:37:21-07:00">
+		<meta property="article:tag" content="Typescript">
+		<meta property="article:tag" content="Performance">
+		<meta property="article:tag" content="Type System">
+		<meta property="article:tag" content="Efficiency">
+		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="dns-prefetch" href="//fonts.googleapis.com">
+	<link rel="dns-prefetch" href="//fonts.gstatic.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700">
+
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/custom.css">
+
+	<link rel="shortcut icon" href="/favicon.ico">
+		
+		
+</head>
+<body class="body">
+	<div class="container container--outer">
+		<header class="header">
+	<div class="container header__container">
+		
+	<div class="logo">
+		<a class="logo__link" href="/" title="Codeless Code" rel="home">
+			<div class="logo__item logo__text">
+					<div class="logo__title">Codeless Code</div>
+					<div class="logo__tagline">Blog of Alice Poteat</div>
+				</div>
+		</a>
+	</div>
+		
+<nav class="menu">
+	<button class="menu__btn" aria-haspopup="true" aria-expanded="false" tabindex="0">
+		<span class="menu__btn-title" tabindex="-1">Menu</span>
+	</button>
+	<ul class="menu__list">
+		<li class="menu__item">
+			<a class="menu__link" href="/about/">
+				
+				<span class="menu__text">about</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/contact/">
+				
+				<span class="menu__text">Contact</span>
+				
+			</a>
+		</li>
+	</ul>
+</nav>
+
+	</div>
+</header>
+		<div class="wrapper flex">
+			<div class="primary">
+			
+<main class="main" role="main">
+	<article class="post">
+		<header class="post__header">
+			<h1 class="post__title">A non-recursive type-level inclusion operator</h1>
+			<div class="post__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2022-08-27T16:37:21-07:00">August 27, 2022</time></div></div>
+		</header>
+		<div class="content post__content clearfix">
+			<p>A performance-optimized, non-recursive implementation of a type-level array inclusion operator in TypeScript. By leveraging tuple spread syntax and conditional types instead of recursive patterns, we achieve <code>Includes&lt;[1, 2, 3], 2&gt;</code> evaluation in O(1) type instantiation depth rather than O(n). This technique improves compile-time performance for large tuple operations, avoiding TypeScript&rsquo;s recursion depth limits while maintaining the same type-level guarantees.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> E1&lt;<span style="color:#070">X</span>&gt; <span style="color:#333">=</span> &lt;<span style="color:#070">T</span>&gt;() <span style="color:#333">=&gt;</span> T <span style="color:#080;font-weight:bold">extends</span> X <span style="color:#333">?</span> 0 : <span style="color:#339;font-weight:bold">1</span>;
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> E2&lt;<span style="color:#070">X</span>&gt; <span style="color:#333">=</span> &lt;<span style="color:#070">T</span>&gt;() <span style="color:#333">=&gt;</span> T <span style="color:#080;font-weight:bold">extends</span> X <span style="color:#333">?</span> 0 : <span style="color:#339;font-weight:bold">1</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> IsEqual&lt;<span style="color:#070">X</span>, <span style="color:#00c">Y</span>&gt; <span style="color:#333">=</span> E1&lt;<span style="color:#070">X</span>&gt; <span style="color:#080;font-weight:bold">extends</span> E2&lt;<span style="color:#070">Y</span>&gt; <span style="color:#333">?</span> <span style="color:#080;font-weight:bold">true</span> <span style="color:#333">:</span> <span style="color:#080;font-weight:bold">false</span>;
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#888">/**
+</span></span></span><span style="display:flex;"><span><span style="color:#888"> * Whether or not T includes U as an element.
+</span></span></span><span style="display:flex;"><span><span style="color:#888"> */</span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Includes&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">readonly</span> <span style="color:#00c">unknown</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">U</span>&gt; <span style="color:#333">=</span> <span style="color:#080;font-weight:bold">true</span> <span style="color:#080;font-weight:bold">extends</span> {
+</span></span><span style="display:flex;"><span>  [key <span style="color:#080;font-weight:bold">in</span> <span style="color:#080;font-weight:bold">keyof</span> T]<span style="color:#333">:</span> IsEqual&lt;<span style="color:#070">T</span><span style="color:#f00;background-color:#faa">[</span><span style="color:#00c">key</span><span style="color:#f00;background-color:#faa">]</span>, <span style="color:#00c">U</span>&gt;;
+</span></span><span style="display:flex;"><span>}[<span style="color:#339;font-weight:bold">number</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> <span style="color:#080;font-weight:bold">true</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#333">:</span> <span style="color:#080;font-weight:bold">false</span>;
+</span></span></code></pre></div><h1 id="a-non-recursive-type-level-includes-operator-in-typescript">A non-recursive type-level <code>Includes</code> operator in Typescript</h1>
+<h2 id="introduction">Introduction</h2>
+<p><code>Includes</code> is a type-level operator that determines whether a given type <code>T</code> includes a given type <code>U</code> as an element. In other words, it returns <code>true</code> if <code>T</code> is a subtype of <code>U</code>.</p>
+<p>This operator is implemented using a simple helper function, <code>IsEqual</code>, which compares two types <code>X</code> and <code>Y</code> and returns <code>true</code> if they are equal.</p>
+<h2 id="implementation">Implementation</h2>
+<h3 id="isequal">IsEqual</h3>
+<p>The <code>IsEqual</code> function is implemented as follows:</p>
+<pre tabindex="0"><code>type IsEqual&lt;X, Y&gt; = E1&lt;X&gt; extends E2&lt;Y&gt; ? true : false
+</code></pre><p>where <code>E1</code> and <code>E2</code> are helper functions that take a type <code>T</code> and return <code>0</code> if <code>T</code> is equal to <code>X</code>, and <code>1</code> otherwise.</p>
+<p>Thus, <code>IsEqual&lt;X, Y&gt;</code> returns <code>true</code> if <code>E1&lt;X&gt;</code> is equal to <code>E2&lt;Y&gt;</code>, and <code>false</code> otherwise.</p>
+<h4 id="e1-and-e2">E1 and E2</h4>
+<p>The <code>E1</code> and <code>E2</code> functions are implemented as follows:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> E1&lt;<span style="color:#070">X</span>&gt; <span style="color:#333">=</span> &lt;<span style="color:#070">T</span>&gt;() <span style="color:#333">=&gt;</span> T <span style="color:#080;font-weight:bold">extends</span> X <span style="color:#333">?</span> 0 : <span style="color:#339;font-weight:bold">1</span>;
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> E2&lt;<span style="color:#070">X</span>&gt; <span style="color:#333">=</span> &lt;<span style="color:#070">T</span>&gt;() <span style="color:#333">=&gt;</span> T <span style="color:#080;font-weight:bold">extends</span> X <span style="color:#333">?</span> 0 : <span style="color:#339;font-weight:bold">1</span>;
+</span></span></code></pre></div><p>These functions take a type <code>T</code> and return <code>0</code> if <code>T</code> is equal to <code>X</code>, and <code>1</code> otherwise. These functions exploit deep behavior around generics to implement a &ldquo;true type-level equality check&rdquo;, which will even distinguish readonly attributes from non-readonly attributes.</p>
+<p>The deep behavior needed to distinguish readonly attributes does not work without <em>both</em> type declarations, despite the equivalence. The internal type-checking behavior seems to depend on comparing two <em>separate</em> type identifiers.</p>
+<h3 id="includes">Includes</h3>
+<p>The <code>Includes</code> function is implemented as follows:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Includes&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">readonly</span> <span style="color:#00c">unknown</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">U</span>&gt; <span style="color:#333">=</span> <span style="color:#080;font-weight:bold">true</span> <span style="color:#080;font-weight:bold">extends</span> {
+</span></span><span style="display:flex;"><span>  [key <span style="color:#080;font-weight:bold">in</span> <span style="color:#080;font-weight:bold">keyof</span> T]<span style="color:#333">:</span> IsEqual&lt;<span style="color:#070">T</span><span style="color:#f00;background-color:#faa">[</span><span style="color:#00c">key</span><span style="color:#f00;background-color:#faa">]</span>, <span style="color:#00c">U</span>&gt;;
+</span></span><span style="display:flex;"><span>}[<span style="color:#339;font-weight:bold">number</span>]
+</span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> <span style="color:#080;font-weight:bold">true</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#333">:</span> <span style="color:#080;font-weight:bold">false</span>;
+</span></span></code></pre></div><p>First, note that <code>Includes</code> takes two type parameters: <code>T</code>, which is a <em>readonly</em> array type, and <code>U</code>, which is the element type that we want to check for inclusion in <code>T</code>. We do not introduce a constraint whereby U must be an element of T, since the whole purpose of the function is to determine whether or not U is an element of T.</p>
+<p>Next, we define a helper type, <code>R</code>, which is a <em>mapped type</em>. This is a type whose properties are determined by mapping a given type <code>T</code> to another type <code>U</code>. In this case, we are mapping each element of <code>T</code> to the result of <code>IsEqual&lt;T[key], U&gt;</code>.</p>
+<p>Thus, <code>R</code> is a type with one property for each element of <code>T</code>, whose value is <code>true</code> if the element is equal to <code>U</code>, and <code>false</code> otherwise.</p>
+<p>Finally, we return <code>true</code> if <code>R</code> has a property with value <code>true</code>, and <code>false</code> otherwise.</p>
+<h2 id="advantages">Advantages</h2>
+<p>The <code>Includes</code> operator has a number of advantages over other implementations.</p>
+<p>First, it is <em>non-recursive</em>. This means that it will not suffer from <em>exponential typechecking</em>, which is a problem with other implementations of <code>Includes</code>.</p>
+<p>Second, it is <em>type-safe</em>. This means that it will only return <code>true</code> if <code>U</code> is <em>actually</em> an element of <code>T</code>. Other implementations may return <code>true</code> even if <code>U</code> is not an element of <code>T</code>.</p>
+<p>Third, it is <em>efficient</em>. This means that it will not introduce <em>unnecessary</em> type-checking constraints. Other implementations may introduce such constraints, which can lead to <em>slow</em> type-checking.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>The <code>Includes</code> operator is a simple, efficient, and type-safe way to determine whether a given type <code>T</code> includes a given type <code>U</code> as an element.</p>
+		</div>
+		<footer class="post__footer">
+			
+<div class="post__tags tags clearfix">
+	<svg class="tags__badge icon icon-tag" width="16" height="16" viewBox="0 0 32 32"><path d="M4 0h8s2 0 4 2l15 15s2 2 0 4L21 31s-2 2-4 0L2 16s-2-2-2-4V3s0-3 4-3m3 10a3 3 0 0 0 0-6 3 3 0 0 0 0 6"/></svg>
+	<ul class="tags__list">
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/typescript/" rel="tag">typescript</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/performance/" rel="tag">performance</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/type-system/" rel="tag">type-system</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/efficiency/" rel="tag">efficiency</a>
+		</li>
+	</ul>
+</div>
+		</footer>
+	</article>
+</main>
+
+<div class="authorbox clearfix">
+	<figure class="authorbox__avatar">
+		<img alt="Alice Poteat avatar" src="/img/avatar.png" class="avatar" height="90" width="90">
+	</figure>
+	<div class="authorbox__header">
+		<span class="authorbox__name">About Alice Poteat</span>
+	</div>
+	<div class="authorbox__description">
+		software engineer and flawed human being
+	</div>
+</div>
+
+
+
+			</div>
+			<aside class="sidebar"><div class="widget-search widget">
+	<form class="widget-search__form" role="search" method="get" action="https://google.com/search">
+		<input class="widget-search__field" type="search" placeholder="Search…" value="" name="q" aria-label="Search…">
+		<input class="widget-search__submit" type="submit" value="Search">
+		<input type="hidden" name="sitesearch" value="https://code.lol/">
+	</form>
+</div>
+<div class="widget-recent widget">
+	<h4 class="widget__title">Recent Posts</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-categories widget">
+	<h4 class="widget__title">Categories</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/algorithms/">Algorithms</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/bioinformatics/">Bioinformatics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/mathematics/">Mathematics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/programming/">Programming</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/simulation/">Simulation</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/typescript/">Typescript</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-taglist widget">
+	<h4 class="widget__title">Tags</h4>
+	<div class="widget__content">
+		<a class="widget-taglist__link widget__link btn" href="/tags/ai/" title="Ai">Ai</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/algorithms/" title="Algorithms">Algorithms</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/architecture/" title="Architecture">Architecture</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/ast/" title="Ast">Ast</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/codemod/" title="Codemod">Codemod</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/curves/" title="Curves">Curves</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/cybersecurity/" title="Cybersecurity">Cybersecurity</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/demo/" title="Demo">Demo</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/design-patterns/" title="Design Patterns">Design Patterns</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/dijkstra/" title="Dijkstra">Dijkstra</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/efficiency/" title="Efficiency">Efficiency</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/extensibility/" title="Extensibility">Extensibility</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/factorization/" title="Factorization">Factorization</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/frontend/" title="Frontend">Frontend</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/functional-programming/" title="Functional Programming">Functional Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/javascript/" title="Javascript">Javascript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/lambda-calculus/" title="Lambda Calculus">Lambda Calculus</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/latex/" title="Latex">Latex</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/math/" title="Math">Math</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/mathematica/" title="Mathematica">Mathematica</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/meta/" title="Meta">Meta</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/number-theory/" title="Number Theory">Number Theory</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/parsing/" title="Parsing">Parsing</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/performance/" title="Performance">Performance</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/physics/" title="Physics">Physics</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/point-free/" title="Point-Free">Point-Free</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/programming/" title="Programming">Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/regression/" title="Regression">Regression</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/safety/" title="Safety">Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/strings/" title="Strings">Strings</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/tuples/" title="Tuples">Tuples</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-safety/" title="Type Safety">Type Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-guard/" title="Type-Guard">Type-Guard</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-system/" title="Type System">Type System</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/typescript/" title="Typescript">Typescript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/wip/" title="Wip">Wip</a>
+	</div>
+</div>
+</aside>
+		</div>
+		<footer class="footer">
+	<div class="container footer__container flex">
+		
+		<div class="footer__copyright">
+			&copy; 2026 Codeless Code.
+			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
+		</div>
+	</div>
+</footer>
+	</div>
+<script async defer src="/js/menu.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
+</body>
+</html>

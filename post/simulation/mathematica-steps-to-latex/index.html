@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Mathematica Steps to LaTeX [WiP] - Codeless Code</title>
+	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	<meta name="description" content="">
+		<meta property="og:url" content="https://code.lol/post/simulation/mathematica-steps-to-latex/">
+	<meta property="og:site_name" content="Codeless Code">
+	<meta property="og:title" content="Mathematica Steps to LaTeX [WiP]">
+	<meta property="og:description" content="Exploring methods to extract human-readable step-by-step solutions from Mathematica’s symbolic computation, addressing the black-box problem in automated mathematical derivation.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="post">
+		<meta property="article:published_time" content="2019-02-01T15:01:48-05:00">
+		<meta property="article:modified_time" content="2019-02-01T15:01:48-05:00">
+		<meta property="article:tag" content="Math">
+		<meta property="article:tag" content="Mathematica">
+		<meta property="article:tag" content="Latex">
+		<meta property="article:tag" content="Wip">
+		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="dns-prefetch" href="//fonts.googleapis.com">
+	<link rel="dns-prefetch" href="//fonts.gstatic.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700">
+
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/custom.css">
+
+	<link rel="shortcut icon" href="/favicon.ico">
+		
+		
+</head>
+<body class="body">
+	<div class="container container--outer">
+		<header class="header">
+	<div class="container header__container">
+		
+	<div class="logo">
+		<a class="logo__link" href="/" title="Codeless Code" rel="home">
+			<div class="logo__item logo__text">
+					<div class="logo__title">Codeless Code</div>
+					<div class="logo__tagline">Blog of Alice Poteat</div>
+				</div>
+		</a>
+	</div>
+		
+<nav class="menu">
+	<button class="menu__btn" aria-haspopup="true" aria-expanded="false" tabindex="0">
+		<span class="menu__btn-title" tabindex="-1">Menu</span>
+	</button>
+	<ul class="menu__list">
+		<li class="menu__item">
+			<a class="menu__link" href="/about/">
+				
+				<span class="menu__text">about</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/contact/">
+				
+				<span class="menu__text">Contact</span>
+				
+			</a>
+		</li>
+	</ul>
+</nav>
+
+	</div>
+</header>
+		<div class="wrapper flex">
+			<div class="primary">
+			
+<main class="main" role="main">
+	<article class="post">
+		<header class="post__header">
+			<h1 class="post__title">Mathematica Steps to LaTeX [WiP]</h1>
+			<div class="post__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2019-02-01T15:01:48-05:00">February 01, 2019</time></div></div>
+		</header>
+		<div class="content post__content clearfix">
+			<p>Exploring methods to extract human-readable step-by-step solutions from Mathematica&rsquo;s symbolic computation, addressing the black-box problem in automated mathematical derivation.</p>
+<p>A common problem when using Mathematica to derive expressions is similar to a
+big problem plaguing machine learning algorithms today: It is difficult or
+impossible to explain the result due to the internal complexity of the black-box
+which generates it.</p>
+<p>Mathematica&rsquo;s internal algorithms for performing various symbolic computation
+are built for speed, not simplicity, and in many cases the method Mathematica
+uses is nothing like the manual way humans would find the solution.</p>
+<p>For simple cases, a workaround is passing your problem to the <code>WolframAlpha[]</code>
+command in Mathematica as a string, and then choosing to see the steps laid out,
+in the way Wolfram Alpha presupposes a human would do it. This has its own
+problems, namely in the limited complexity of problems WolframAlpha can handle
+as compared to Mathematica. However, it is enough to get the job done in some
+cases.</p>
+<p>However, although Mathematica then displays the steps, it&rsquo;s internal interface
+for converting those step-expressions to LaTeX is hit-and-miss, which results in
+trouble when trying to create documentation. However, it does allow generation
+of steps in plaintext format.</p>
+<p>Enter this web-page, which converts Mathematica plaintext steps into
+well-formatted LaTeX. The following command will generate the plaintext steps
+for a given simple problem.</p>
+<pre tabindex="0"><code>ShowSteps[exp_] :=
+ WolframAlpha[
+  ToString@HoldForm@InputForm@exp, {{&#34;Input&#34;, 2}, &#34;Plaintext&#34;},
+  PodStates -&gt; {&#34;Input__Step-by-step solution&#34;}]
+</code></pre><p>This app is still in beta, and the parsing is not 100% complete. So, you will
+have to manually fix some things until I get time to write a proper parser.
+I&rsquo;ve noticed any instances of <code>integral</code> or <code>bracketing bar</code> still require
+adjustment.</p>
+<h2 id="usage">Usage</h2>
+<ol>
+<li>Use the <code>ShowSteps[]</code> command to get the derivation steps in plaintext.</li>
+<li>Copy the plaintext into the input box on this page.</li>
+<li>Copy the output LaTeX into your LaTeX editor of choice.</li>
+</ol>
+<h2 id="plaintext-input">Plaintext Input</h2>
+<textarea id="text-input" class="monospace" rows="20" cols="150"></textarea>
+<h2 id="latex-output">LaTeX Output</h2>
+<textarea id="text-output" class="monospace" rows="20" cols="150" readonly></textarea>
+<script type="text/javascript" src="/js/simulation/mathematica-steps-to-latex.js"></script>
+		</div>
+		<footer class="post__footer">
+			
+<div class="post__tags tags clearfix">
+	<svg class="tags__badge icon icon-tag" width="16" height="16" viewBox="0 0 32 32"><path d="M4 0h8s2 0 4 2l15 15s2 2 0 4L21 31s-2 2-4 0L2 16s-2-2-2-4V3s0-3 4-3m3 10a3 3 0 0 0 0-6 3 3 0 0 0 0 6"/></svg>
+	<ul class="tags__list">
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/math/" rel="tag">math</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/mathematica/" rel="tag">mathematica</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/latex/" rel="tag">latex</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/wip/" rel="tag">wip</a>
+		</li>
+	</ul>
+</div>
+		</footer>
+	</article>
+</main>
+
+<div class="authorbox clearfix">
+	<figure class="authorbox__avatar">
+		<img alt="Alice Poteat avatar" src="/img/avatar.png" class="avatar" height="90" width="90">
+	</figure>
+	<div class="authorbox__header">
+		<span class="authorbox__name">About Alice Poteat</span>
+	</div>
+	<div class="authorbox__description">
+		software engineer and flawed human being
+	</div>
+</div>
+
+
+
+			</div>
+			<aside class="sidebar"><div class="widget-search widget">
+	<form class="widget-search__form" role="search" method="get" action="https://google.com/search">
+		<input class="widget-search__field" type="search" placeholder="Search…" value="" name="q" aria-label="Search…">
+		<input class="widget-search__submit" type="submit" value="Search">
+		<input type="hidden" name="sitesearch" value="https://code.lol/">
+	</form>
+</div>
+<div class="widget-recent widget">
+	<h4 class="widget__title">Recent Posts</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-categories widget">
+	<h4 class="widget__title">Categories</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/algorithms/">Algorithms</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/bioinformatics/">Bioinformatics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/mathematics/">Mathematics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/programming/">Programming</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/simulation/">Simulation</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/typescript/">Typescript</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-taglist widget">
+	<h4 class="widget__title">Tags</h4>
+	<div class="widget__content">
+		<a class="widget-taglist__link widget__link btn" href="/tags/ai/" title="Ai">Ai</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/algorithms/" title="Algorithms">Algorithms</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/architecture/" title="Architecture">Architecture</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/ast/" title="Ast">Ast</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/codemod/" title="Codemod">Codemod</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/curves/" title="Curves">Curves</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/cybersecurity/" title="Cybersecurity">Cybersecurity</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/demo/" title="Demo">Demo</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/design-patterns/" title="Design Patterns">Design Patterns</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/dijkstra/" title="Dijkstra">Dijkstra</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/efficiency/" title="Efficiency">Efficiency</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/extensibility/" title="Extensibility">Extensibility</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/factorization/" title="Factorization">Factorization</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/frontend/" title="Frontend">Frontend</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/functional-programming/" title="Functional Programming">Functional Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/javascript/" title="Javascript">Javascript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/lambda-calculus/" title="Lambda Calculus">Lambda Calculus</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/latex/" title="Latex">Latex</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/math/" title="Math">Math</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/mathematica/" title="Mathematica">Mathematica</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/meta/" title="Meta">Meta</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/number-theory/" title="Number Theory">Number Theory</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/parsing/" title="Parsing">Parsing</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/performance/" title="Performance">Performance</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/physics/" title="Physics">Physics</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/point-free/" title="Point-Free">Point-Free</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/programming/" title="Programming">Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/regression/" title="Regression">Regression</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/safety/" title="Safety">Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/strings/" title="Strings">Strings</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/tuples/" title="Tuples">Tuples</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-safety/" title="Type Safety">Type Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-guard/" title="Type-Guard">Type-Guard</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-system/" title="Type System">Type System</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/typescript/" title="Typescript">Typescript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/wip/" title="Wip">Wip</a>
+	</div>
+</div>
+</aside>
+		</div>
+		<footer class="footer">
+	<div class="container footer__container flex">
+		
+		<div class="footer__copyright">
+			&copy; 2026 Codeless Code.
+			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
+		</div>
+	</div>
+</footer>
+	</div>
+<script async defer src="/js/menu.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Declarative MVC via Jotai &amp; React - Codeless Code</title>
+	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	<meta name="description" content="">
+		<meta property="og:url" content="https://code.lol/post/programming/react-jotai-mvc/">
+	<meta property="og:site_name" content="Codeless Code">
+	<meta property="og:title" content="Declarative MVC via Jotai & React">
+	<meta property="og:description" content="React is a library for declaratively specifying user interfaces. Jotai is a complementary library for declaratively modeling state in a monadic way. When these are used purposefully, what arises is a very sane MVC architecture built with boring technology [1].">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="post">
+		<meta property="article:published_time" content="2025-11-05T18:30:44-08:00">
+		<meta property="article:modified_time" content="2025-11-05T18:30:44-08:00">
+		<meta property="article:tag" content="Programming">
+		<meta property="article:tag" content="Frontend">
+		<meta property="article:tag" content="Architecture">
+		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="dns-prefetch" href="//fonts.googleapis.com">
+	<link rel="dns-prefetch" href="//fonts.gstatic.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700">
+
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/custom.css">
+
+	<link rel="shortcut icon" href="/favicon.ico">
+		
+		
+</head>
+<body class="body">
+	<div class="container container--outer">
+		<header class="header">
+	<div class="container header__container">
+		
+	<div class="logo">
+		<a class="logo__link" href="/" title="Codeless Code" rel="home">
+			<div class="logo__item logo__text">
+					<div class="logo__title">Codeless Code</div>
+					<div class="logo__tagline">Blog of Alice Poteat</div>
+				</div>
+		</a>
+	</div>
+		
+<nav class="menu">
+	<button class="menu__btn" aria-haspopup="true" aria-expanded="false" tabindex="0">
+		<span class="menu__btn-title" tabindex="-1">Menu</span>
+	</button>
+	<ul class="menu__list">
+		<li class="menu__item">
+			<a class="menu__link" href="/about/">
+				
+				<span class="menu__text">about</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/contact/">
+				
+				<span class="menu__text">Contact</span>
+				
+			</a>
+		</li>
+	</ul>
+</nav>
+
+	</div>
+</header>
+		<div class="wrapper flex">
+			<div class="primary">
+			
+<main class="main" role="main">
+	<article class="post">
+		<header class="post__header">
+			<h1 class="post__title">Declarative MVC via Jotai &amp; React</h1>
+			<div class="post__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2025-11-05T18:30:44-08:00">November 05, 2025</time></div></div>
+		</header>
+		<div class="content post__content clearfix">
+			<p>React is a library for declaratively specifying user interfaces. Jotai is a
+complementary library for declaratively modeling state in a monadic way. When
+these are used purposefully, what arises is a very sane MVC architecture built
+with <a href="https://mcfunley.com/choose-boring-technology">boring technology</a> [1].</p>
+<p>MVC is a decades-old pattern to separate concerns in an application in three
+primary buckets - to lay out succinctly:</p>
+<ul>
+<li><strong>View</strong>: What it looks like</li>
+<li><strong>Controller</strong>: What it does</li>
+<li><strong>Model</strong>: What it is</li>
+</ul>
+<p>I&rsquo;ve laid out the above in order of &lsquo;View &ndash;&gt; Controller &ndash;&gt; Model&rsquo; as I think
+that ordering more clearly lays out the hierarchy in terms of cause-and-effect
+arising from the user.</p>
+<h3 id="what-mvc-isnt">What MVC isn&rsquo;t</h3>
+<p>MVC isn&rsquo;t a network boundary abstraction; instead it&rsquo;s a means of more generally
+representing or architecting software. This article focuses on frontend
+architecture, but MVC also works on the backend; that aspect isn&rsquo;t mutually
+exclusive.</p>
+<p>MVC isn&rsquo;t even really about classes or objects in my view - in contrast I would
+characterize this particular instantiation of MVC as a particularly functional
+and declarative one.</p>
+<h2 id="diagrammatic-overview">Diagrammatic overview</h2>
+<ul>
+<li><strong>View</strong>: React components</li>
+<li><strong>Controller</strong>: Jotai &lsquo;action&rsquo; atoms</li>
+<li><strong>Model</strong>: Jotai state</li>
+</ul>
+<p><img src="/img/programming/react-jotai-mvc.png" alt="mvc-diagram"></p>
+<p>The above diagram illustrates the &lsquo;knows about&rsquo; (flow of control, or &lsquo;import
+flow&rsquo;) relationship between MVC (and optionally S), as well as the data flow.
+Importantly, the data flow is reversed as compared to the order of knowledge re
+each part of the system.</p>
+<p>It&rsquo;s worth making explicit that &lsquo;flow of control&rsquo; here <em>isn&rsquo;t really</em> &lsquo;control
+flow&rsquo; - instead it&rsquo;s really module import relationships, or alternatively static
+compile-time binding.</p>
+<p>Re services, by &ldquo;how it speaks&rdquo; I predominantly mean &ldquo;how it speaks to the
+world&rdquo;, i.e. how we externally reify changes or learn about things outside of
+it, &lsquo;it&rsquo; meaning &rsquo;the software being architected&rsquo;.</p>
+<h2 id="parts-in-detail">Parts in detail</h2>
+<h3 id="1-view">1. View</h3>
+<p>At the top, the user interacts with the view - in terms of JSX rendered down to
+DOM, with corresponding interaction handlers (e.g. <code>onClick</code>, etc.), form
+inputs, etc. When the model changes, components are automatically re-rendered.</p>
+<p>On user interaction, the view invokes the controller. Notably, in React, we
+don&rsquo;t wait for a return value from these actions; they are often asynchronous.
+For a form, this might look like invoking a setter for an action atom with the
+underlying form data.</p>
+<p>Views &lsquo;know about&rsquo; models in as far as they subscribe to them; however they
+should delegate any updates to controllers - a controller will invoke domain
+commands on one or more models.</p>
+<h3 id="2-controller">2. Controller</h3>
+<p>Controllers translate user intent to one or more model commands. They are
+ideally an orchestration layer. In Jotai, this takes the form of a write-only
+&lsquo;action&rsquo; atom that predominantly reads/writes from/to other atoms and
+encapsulates side-effects.</p>
+<p>The particularly nice thing about using write-only atoms as a controller layer
+is that it well-conforms to the Open/Closed principle: your implementation
+becomes easy (open to) extension via composition, and closed to modification. At
+least this is true compared to something like Redux, where you pretty much
+constantly need to be modifying the implementation of your central event
+reducers.</p>
+<p>We are consistently using composition to enable abstraction and extension: React
+components of course compose declaratively, while Jotai atoms compose
+functionally.</p>
+<h3 id="3-model">3. Model</h3>
+<p>This view renders data from the <em>model</em>, i.e. base Jotai atoms which store data
+presumably fetched and/or synchronized from some backend. These can either be
+simple primitive, atomic atoms, or more complicated abstractions that perform
+caching, staleness re-fetching, listen for / update when server-sent events are
+received (e.g. WebSocket events), etc. These can be based on HTTP RESTful
+clients, GraphQL-type APIs, etc - the idea of the model is agnostic to those
+implementation concerns.</p>
+<p>This &rsquo;thick model&rsquo; idea somewhat diverges from contemporary common usage but
+arguably better fits the original MVC vision [2].</p>
+<p>In Jotai, this will include projection atoms that create filtered or transformed
+read-only views, to optimize re-rendering and ensure logic remains declarative
+and reactive.</p>
+<p>Part of what makes Jotai effective as a model layer is the global nature of
+atoms, and the fact that you can create entire hierarchies of derived,
+auto-updating data. We sort of use the semantics of a spreadsheet - update one
+value, and you can watch all dependent values update in a cascade.</p>
+<h3 id="4-the-optional-auxiliary-service-layer">4. The (optional, auxiliary) &ldquo;Service layer&rdquo;</h3>
+<p>MVC+S is a pretty common extension to the core MVC idea.</p>
+<ul>
+<li><strong>Service</strong>: How it talks to the world</li>
+</ul>
+<p>and in specific terms:</p>
+<ul>
+<li><strong>Service</strong>: - Encapsulated TypeScript modules for external effects</li>
+</ul>
+<p>Optionally, a service layer can be introduced, which exists below the model and
+specifies details like network transports (typed http client, websockets etc.),
+keeping these ideas outside of the model. Whether this is made explicit isn&rsquo;t an
+important piece - it opens you up for dependency injection or other benefits
+arising from a service-oriented architecture, if that&rsquo;s useful for your domain.
+However, it&rsquo;s pretty tangential to MVC itself.</p>
+<h2 id="code-sketch">Code sketch</h2>
+<p>To illustrate this idea concretely, let&rsquo;s play with a hyper-minimal example.</p>
+<p>From a product perspective I&rsquo;m thinking this: we&rsquo;re on a user profile page, and
+we&rsquo;re displaying the user&rsquo;s name. We want the name to be editable inline, and
+when focus changes, we want to persist that updated name against the backend.</p>
+<h3 id="view">View</h3>
+<p>For the view, we&rsquo;re displaying the user&rsquo;s name and allowing edits. On a blur DOM
+event (focus changed), we call our <code>renameUser</code> controller. We also subscribe to
+a derived <code>userName</code> via normal reactive React / Jotai semantics.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#888">/* view/UserNameInlineEditor.tsx */</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> UserNameInlineEditor() {
+</span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">const</span> userName <span style="color:#333">=</span> useAtomValue(userNameAtom);
+</span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">const</span> renameUser <span style="color:#333">=</span> useSetAtom(renameUserActionAtom);
+</span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">const</span> [draftName, setDraftName] <span style="color:#333">=</span> React.useState(userName);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  React.useEffect(() <span style="color:#333">=&gt;</span> setDraftName(userName), [userName]);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">return</span> (
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">input</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#00c">value</span><span style="color:#333">=</span>{draftName}
+</span></span><span style="display:flex;"><span>      <span style="color:#00c">onChange</span><span style="color:#333">=</span>{(e) <span style="color:#333">=&gt;</span> setDraftName(e.target.value)}
+</span></span><span style="display:flex;"><span>      <span style="color:#00c">onBlur</span><span style="color:#333">=</span>{() <span style="color:#333">=&gt;</span> renameUser(draftName)}
+</span></span><span style="display:flex;"><span>    /&gt;
+</span></span><span style="display:flex;"><span>  );
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h3 id="controller">Controller</h3>
+<p>We keep our controllers quite thin - they should ideally translate user intent
+to one or more model domain-specific commands.</p>
+<p>In many cases controllers would be more complex; it&rsquo;s not always a 1:1 mapping.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#888">/* controller/renameUserActionAtom.ts */</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">export</span> <span style="color:#080;font-weight:bold">const</span> renameUserActionAtom <span style="color:#333">=</span> atom(<span style="color:#080;font-weight:bold">null</span>, (_get, <span style="color:#080;font-weight:bold">set</span>, name: <span style="color:#339;font-weight:bold">string</span>) <span style="color:#333">=&gt;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">set</span>(userAtom, { <span style="color:#080;font-weight:bold">type</span><span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;rename&#34;</span>, name }),
+</span></span><span style="display:flex;"><span>);
+</span></span></code></pre></div><h3 id="model">Model</h3>
+<p>This is your classic &rsquo;thick model&rsquo;, whereby the <code>userAtom</code> is in charge of
+keeping itself up-to-date, optimistic semantics, rollbacks, etc. For a sketch I
+wanted to go with something low-abstraction, but likely there would be a bit
+more sugar here at least to e.g. more cleanly handle commands.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#888">/* model/userAtom.ts */</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> _userStateAtom <span style="color:#333">=</span> atom<span style="color:#333">&lt;</span>{ id: <span style="color:#339;font-weight:bold">string</span>; name: <span style="color:#339;font-weight:bold">string</span> } <span style="color:#333">|</span> <span style="color:#080;font-weight:bold">null</span><span style="color:#333">&gt;</span>(<span style="color:#080;font-weight:bold">null</span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">export</span> <span style="color:#080;font-weight:bold">const</span> userAtom <span style="color:#333">=</span> atom(
+</span></span><span style="display:flex;"><span>  (<span style="color:#080;font-weight:bold">get</span>) <span style="color:#333">=&gt;</span> <span style="color:#080;font-weight:bold">get</span>(_userStateAtom),
+</span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">async</span> (<span style="color:#080;font-weight:bold">get</span>, <span style="color:#080;font-weight:bold">set</span>, action<span style="color:#333">:</span> { <span style="color:#080;font-weight:bold">type</span><span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;rename&#34;</span>; name: <span style="color:#339;font-weight:bold">string</span> }) <span style="color:#333">=&gt;</span> {
+</span></span><span style="display:flex;"><span>    <span style="color:#080;font-weight:bold">const</span> prev <span style="color:#333">=</span> <span style="color:#080;font-weight:bold">get</span>(_userStateAtom);
+</span></span><span style="display:flex;"><span>    <span style="color:#080;font-weight:bold">if</span> (<span style="color:#333">!</span>prev) <span style="color:#080;font-weight:bold">return</span>; <span style="color:#888">// Not logged in; ignore
+</span></span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#080;font-weight:bold">switch</span> (action.<span style="color:#080;font-weight:bold">type</span>) {
+</span></span><span style="display:flex;"><span>      <span style="color:#080;font-weight:bold">case</span> <span style="background-color:#fff0f0">&#34;rename&#34;</span><span style="color:#333">:</span> {
+</span></span><span style="display:flex;"><span>        <span style="color:#080;font-weight:bold">const</span> optimistic <span style="color:#333">=</span> { ...prev, name: <span style="color:#339;font-weight:bold">action.name</span> };
+</span></span><span style="display:flex;"><span>        <span style="color:#080;font-weight:bold">set</span>(_userStateAtom, optimistic); <span style="color:#888">// optimistic self-update
+</span></span></span><span style="display:flex;"><span>        <span style="color:#080;font-weight:bold">try</span> {
+</span></span><span style="display:flex;"><span>          <span style="color:#080;font-weight:bold">const</span> saved <span style="color:#333">=</span> <span style="color:#080;font-weight:bold">await</span> api.updateUserName(prev.id, action.name);
+</span></span><span style="display:flex;"><span>          <span style="color:#080;font-weight:bold">set</span>(_userStateAtom, saved); <span style="color:#888">// reconcile with server
+</span></span></span><span style="display:flex;"><span>        } <span style="color:#080;font-weight:bold">catch</span> {
+</span></span><span style="display:flex;"><span>          <span style="color:#080;font-weight:bold">set</span>(_userStateAtom, prev); <span style="color:#888">// rollback on failure
+</span></span></span><span style="display:flex;"><span>        }
+</span></span><span style="display:flex;"><span>        <span style="color:#080;font-weight:bold">return</span>;
+</span></span><span style="display:flex;"><span>      }
+</span></span><span style="display:flex;"><span>    }
+</span></span><span style="display:flex;"><span>  },
+</span></span><span style="display:flex;"><span>);
+</span></span></code></pre></div><h2 id="final-words">Final words</h2>
+<p>When used with purpose, I think React and Jotai together form a compelling way
+to use MVC in a manner that prioritizes a declarative and monadic code
+representation.</p>
+<h2 id="refs">Refs</h2>
+<details>
+<summary>[1]: re boring technology</summary>
+<blockquote>
+<p>The essay &ldquo;Choose Boring Technology&rdquo; was written in 2015, and then perhaps
+rightly listed NodeJS as a non-boring, innovation-point spending technology. I
+would say NodeJS is quite boring now however, in a good way.</p>
+</blockquote>
+</details>
+<details>
+<summary>[2]: re bona-fide, thick models</summary>
+<blockquote>
+<p>I espouse here a definition of models that&rsquo;s more faithful to the original
+idea from Smalltalk; you often might see a more modern corruption whereby the
+model is considered to be a &rsquo;thin&rsquo; or &lsquo;dumb&rsquo; data layer, which is updated by
+&lsquo;fat&rsquo; controllers.</p>
+<p>Models as a &lsquo;big dumb bag of data&rsquo; don&rsquo;t actually really follow the original
+spirit of MVC in my view. Instead, in a OOP sort of way, models encapsulate
+the details of keeping themselves consistent, in a valid state, etc.</p>
+</blockquote>
+</details>
+		</div>
+		<footer class="post__footer">
+			
+<div class="post__tags tags clearfix">
+	<svg class="tags__badge icon icon-tag" width="16" height="16" viewBox="0 0 32 32"><path d="M4 0h8s2 0 4 2l15 15s2 2 0 4L21 31s-2 2-4 0L2 16s-2-2-2-4V3s0-3 4-3m3 10a3 3 0 0 0 0-6 3 3 0 0 0 0 6"/></svg>
+	<ul class="tags__list">
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/programming/" rel="tag">programming</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/frontend/" rel="tag">frontend</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/architecture/" rel="tag">architecture</a>
+		</li>
+	</ul>
+</div>
+		</footer>
+	</article>
+</main>
+
+<div class="authorbox clearfix">
+	<figure class="authorbox__avatar">
+		<img alt="Alice Poteat avatar" src="/img/avatar.png" class="avatar" height="90" width="90">
+	</figure>
+	<div class="authorbox__header">
+		<span class="authorbox__name">About Alice Poteat</span>
+	</div>
+	<div class="authorbox__description">
+		software engineer and flawed human being
+	</div>
+</div>
+
+
+
+			</div>
+			<aside class="sidebar"><div class="widget-search widget">
+	<form class="widget-search__form" role="search" method="get" action="https://google.com/search">
+		<input class="widget-search__field" type="search" placeholder="Search…" value="" name="q" aria-label="Search…">
+		<input class="widget-search__submit" type="submit" value="Search">
+		<input type="hidden" name="sitesearch" value="https://code.lol/">
+	</form>
+</div>
+<div class="widget-recent widget">
+	<h4 class="widget__title">Recent Posts</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-categories widget">
+	<h4 class="widget__title">Categories</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/algorithms/">Algorithms</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/bioinformatics/">Bioinformatics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/mathematics/">Mathematics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/programming/">Programming</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/simulation/">Simulation</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/typescript/">Typescript</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-taglist widget">
+	<h4 class="widget__title">Tags</h4>
+	<div class="widget__content">
+		<a class="widget-taglist__link widget__link btn" href="/tags/ai/" title="Ai">Ai</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/algorithms/" title="Algorithms">Algorithms</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/architecture/" title="Architecture">Architecture</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/ast/" title="Ast">Ast</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/codemod/" title="Codemod">Codemod</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/curves/" title="Curves">Curves</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/cybersecurity/" title="Cybersecurity">Cybersecurity</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/demo/" title="Demo">Demo</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/design-patterns/" title="Design Patterns">Design Patterns</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/dijkstra/" title="Dijkstra">Dijkstra</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/efficiency/" title="Efficiency">Efficiency</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/extensibility/" title="Extensibility">Extensibility</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/factorization/" title="Factorization">Factorization</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/frontend/" title="Frontend">Frontend</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/functional-programming/" title="Functional Programming">Functional Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/javascript/" title="Javascript">Javascript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/lambda-calculus/" title="Lambda Calculus">Lambda Calculus</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/latex/" title="Latex">Latex</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/math/" title="Math">Math</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/mathematica/" title="Mathematica">Mathematica</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/meta/" title="Meta">Meta</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/number-theory/" title="Number Theory">Number Theory</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/parsing/" title="Parsing">Parsing</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/performance/" title="Performance">Performance</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/physics/" title="Physics">Physics</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/point-free/" title="Point-Free">Point-Free</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/programming/" title="Programming">Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/regression/" title="Regression">Regression</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/safety/" title="Safety">Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/strings/" title="Strings">Strings</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/tuples/" title="Tuples">Tuples</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-safety/" title="Type Safety">Type Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-guard/" title="Type-Guard">Type-Guard</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-system/" title="Type System">Type System</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/typescript/" title="Typescript">Typescript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/wip/" title="Wip">Wip</a>
+	</div>
+</div>
+</aside>
+		</div>
+		<footer class="footer">
+	<div class="container footer__container flex">
+		
+		<div class="footer__copyright">
+			&copy; 2026 Codeless Code.
+			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
+		</div>
+	</div>
+</footer>
+	</div>
+<script async defer src="/js/menu.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
+</body>
+</html>

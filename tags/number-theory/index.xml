@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Number Theory on Codeless Code</title>
+		<link>https://code.lol/tags/number-theory/</link>
+		<description>Recent content in Number Theory on Codeless Code</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<lastBuildDate>Thu, 08 Dec 2022 22:58:35 -0800</lastBuildDate>
+		
+			<atom:link href="https://code.lol/tags/number-theory/index.xml" rel="self" type="application/rss+xml" />
+			<item>
+				<title>Type-level Collatz Sequence</title>
+				<link>https://code.lol/post/programming/type-level-collatz/</link>
+				<pubDate>Thu, 08 Dec 2022 22:58:35 -0800</pubDate>
+				<guid>https://code.lol/post/programming/type-level-collatz/</guid>
+				<description>&lt;p&gt;Implementing the famous Collatz conjecture entirely within TypeScript&amp;rsquo;s type system, demonstrating type-level arithmetic and recursive computation. The sequence follows $n \rightarrow n/2$ if even, $n \rightarrow 3n+1$ if odd, conjecturing all positive integers reach 1. Using template literal types and conditional type recursion, we can compute &lt;code&gt;Collatz&amp;lt;27&amp;gt;&lt;/code&gt; yielding the 111-step sequence purely at compile time - pushing TypeScript&amp;rsquo;s type system to perform actual mathematical computation.&lt;/p&gt;</description>
+			</item>
+			<item>
+				<title>Pythagorean Triple Problem in Sub-linear Time</title>
+				<link>https://code.lol/post/algorithms/pythagorean-triple/</link>
+				<pubDate>Sun, 10 Mar 2019 15:48:49 -0400</pubDate>
+				<guid>https://code.lol/post/algorithms/pythagorean-triple/</guid>
+				<description>&lt;p&gt;We explore a solution to finding Pythagorean triples with a product constraint, achieving O(√n) time complexity by reducing the problem to the well-known 3SUM problem.&lt;/p&gt;</description>
+			</item>
+	</channel>
+</rss>

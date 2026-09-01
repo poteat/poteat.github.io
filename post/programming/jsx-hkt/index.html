@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Higher-kinded types in declarative JSX syntax - Codeless Code</title>
+	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	<meta name="description" content="">
+		<meta property="og:url" content="https://code.lol/post/programming/jsx-hkt/">
+	<meta property="og:site_name" content="Codeless Code">
+	<meta property="og:title" content="Higher-kinded types in declarative JSX syntax">
+	<meta property="og:description" content="I’ve oft thought JSX an under-utilized syntax. In the current day, JSX is cruelly relegated to frontend component architectures. In my view, there’s much to explore re using JSX as a way to represent other interesting things.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="post">
+		<meta property="article:published_time" content="2026-01-24T23:39:00-08:00">
+		<meta property="article:modified_time" content="2026-01-24T23:39:00-08:00">
+		<meta property="article:tag" content="Typescript">
+		<meta property="article:tag" content="Programming">
+		<meta property="article:tag" content="Type System">
+		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="dns-prefetch" href="//fonts.googleapis.com">
+	<link rel="dns-prefetch" href="//fonts.gstatic.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700">
+
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/custom.css">
+
+	<link rel="shortcut icon" href="/favicon.ico">
+		
+		
+</head>
+<body class="body">
+	<div class="container container--outer">
+		<header class="header">
+	<div class="container header__container">
+		
+	<div class="logo">
+		<a class="logo__link" href="/" title="Codeless Code" rel="home">
+			<div class="logo__item logo__text">
+					<div class="logo__title">Codeless Code</div>
+					<div class="logo__tagline">Blog of Alice Poteat</div>
+				</div>
+		</a>
+	</div>
+		
+<nav class="menu">
+	<button class="menu__btn" aria-haspopup="true" aria-expanded="false" tabindex="0">
+		<span class="menu__btn-title" tabindex="-1">Menu</span>
+	</button>
+	<ul class="menu__list">
+		<li class="menu__item">
+			<a class="menu__link" href="/about/">
+				
+				<span class="menu__text">about</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/contact/">
+				
+				<span class="menu__text">Contact</span>
+				
+			</a>
+		</li>
+	</ul>
+</nav>
+
+	</div>
+</header>
+		<div class="wrapper flex">
+			<div class="primary">
+			
+<main class="main" role="main">
+	<article class="post">
+		<header class="post__header">
+			<h1 class="post__title">Higher-kinded types in declarative JSX syntax</h1>
+			<div class="post__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2026-01-24T23:39:00-08:00">January 24, 2026</time></div></div>
+		</header>
+		<div class="content post__content clearfix">
+			<p>I&rsquo;ve oft thought JSX an under-utilized syntax. In the current day, JSX is
+cruelly relegated to frontend component architectures. In my view, there&rsquo;s much
+to explore re using JSX as a way to represent other interesting things.</p>
+<h2 id="what-is-jsx-anyway">What is JSX anyway?</h2>
+<p>JSX is a syntactic sugar, technically independent of React, but practically used
+primarily as syntactic sugar for <code>React.createElement</code>.</p>
+<p>JSX is composed of three parts:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Part</th>
+					<th>Description</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Tag</td>
+					<td>The component being rendered</td>
+			</tr>
+			<tr>
+					<td>Props</td>
+					<td>A key-value object representing attributes for the component</td>
+			</tr>
+			<tr>
+					<td>Children</td>
+					<td>An array of nodes that in some sense are &lsquo;contained&rsquo; by the Tag</td>
+			</tr>
+	</tbody>
+</table>
+<p>The below snippet illustrates the placement of these elements:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span>&lt;<span style="color:#070">Card</span> <span style="color:#888">/* &lt;-- tag */</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#00c">elevation</span><span style="color:#333">=</span>{<span style="color:#00d;font-weight:bold">2</span>}
+</span></span><span style="display:flex;"><span>  <span style="color:#00c">rounded</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#00c">padding</span><span style="color:#333">=</span><span style="background-color:#fff0f0">&#34;lg&#34;</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#00c">onClick</span><span style="color:#333">=</span>{handler} <span style="color:#888">/* &lt;-- props */</span>
+</span></span><span style="display:flex;"><span>&gt;
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">CardHeader</span> /&gt; {<span style="color:#888">/* &lt;-- children */</span>}
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">CardBody</span> /&gt;
+</span></span><span style="display:flex;"><span>&lt;/<span style="color:#070">Card</span>&gt;
+</span></span></code></pre></div><p>As well, here is the desugared React form:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span>React.createElement(
+</span></span><span style="display:flex;"><span>  Card,
+</span></span><span style="display:flex;"><span>  { elevation: <span style="color:#339;font-weight:bold">2</span>, rounded: <span style="color:#339;font-weight:bold">true</span>, padding<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;lg&#34;</span>, onClick: <span style="color:#339;font-weight:bold">handler</span> },
+</span></span><span style="display:flex;"><span>  React.createElement(CardHeader, <span style="color:#080;font-weight:bold">null</span>),
+</span></span><span style="display:flex;"><span>  React.createElement(CardBody, <span style="color:#080;font-weight:bold">null</span>),
+</span></span><span style="display:flex;"><span>);
+</span></span></code></pre></div><p>The former has in my view some ineffable appeal. Perhaps the ancient XML
+structure tickles something in our evolutionary hindbrain (since XML of course
+predates the ancestral environment).</p>
+<p>This je ne sais quoi perhaps comes down to the clear tree-like representation,
+or even the declarative style of defining what <em>is</em>, rather than an iterative
+series of von Neumann-esque steps. We elide the &lsquo;detail&rsquo; of how these are
+created.</p>
+<h2 id="alternative-jsx">Alternative JSX</h2>
+<p>The signature of <code>React.createElement</code> is <code>(tag, props, ...children)</code>. In
+principle, we can replace <code>React.createElement</code> with an arbitrary function <code>jsx</code>
+that resolves the three parameters to an arbitrary value and type.</p>
+<p>There is prior art here - the TypeScript devs
+<a href="https://github.com/microsoft/TypeScript/pull/29818">briefly experimented with narrower return types for JSX</a>,
+but ran into performance problems. As it stands in early 2026, TypeScript is
+hardcoded to type all JSX as returning an opaque <code>JSX.Element</code>.</p>
+<p>However, <a href="https://www.npmjs.com/package/ts-patch">ts-patch</a> exists! So it&rsquo;s
+quite feasible to use JSX for alternative purposes.</p>
+<h2 id="jsx-for-higher-kinded-types">JSX for higher-kinded types</h2>
+<p>When specifying computation in a point-free way&hellip; well, the syntax can become
+quite baroque and LISPy. It&rsquo;s something I&rsquo;ve struggled with for a long time (as
+any aficionado of Lodash or Ramda can also say). However, I recently got
+type-safe compiler patching and language server patching working - and I have to
+say I find the result eminently comprehensible comparatively when using
+<a href="https://github.com/poteat/hkt-toolbelt">hkt-toolbelt</a>:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractRouteParams <span style="color:#333">=</span> (
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">Kind.lazyPipe</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">String.split</span>&gt;{<span style="background-color:#fff0f0">&#34;/&#34;</span>}&lt;/<span style="color:#070">String.split</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">List.filter</span>&gt;
+</span></span><span style="display:flex;"><span>      &lt;<span style="color:#070">String.startsWith</span>&gt;{<span style="background-color:#fff0f0">&#34;:&#34;</span>}&lt;/<span style="color:#070">String.startsWith</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;/<span style="color:#070">List.filter</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">List.map</span>&gt;
+</span></span><span style="display:flex;"><span>      &lt;<span style="color:#070">String.tail</span> /&gt;
+</span></span><span style="display:flex;"><span>    &lt;/<span style="color:#070">List.map</span>&gt;
+</span></span><span style="display:flex;"><span>  &lt;/<span style="color:#070">Kind.lazyPipe</span>&gt;
+</span></span><span style="display:flex;"><span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> result <span style="color:#333">=</span> extractRouteParams(<span style="background-color:#fff0f0">&#34;/users/:userId/posts/:postId&#34;</span>);
+</span></span><span style="display:flex;"><span><span style="color:#888">//    ^?       [&#34;userId&#34;, &#34;postId&#34;]
+</span></span></span></code></pre></div><p>In comparison, the non-JSX representation of the above is:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractRouteParams <span style="color:#333">=</span> Kind.lazyPipe([
+</span></span><span style="display:flex;"><span>  <span style="color:#007020">String</span>.split(<span style="background-color:#fff0f0">&#34;/&#34;</span>),
+</span></span><span style="display:flex;"><span>  List.filter(<span style="color:#007020">String</span>.startsWith(<span style="background-color:#fff0f0">&#34;:&#34;</span>)),
+</span></span><span style="display:flex;"><span>  List.map(<span style="color:#007020">String</span>.tail),
+</span></span><span style="display:flex;"><span>]);
+</span></span></code></pre></div><p>Arguably, in the above example, the function call form is certainly more terse.
+I think the real power shines when we need to &rsquo;emulate control structure&rsquo; on the
+type level.</p>
+<h3 id="branching-example">Branching example</h3>
+<p>Here, we demonstrate a type-level pipeline for converting words into &lsquo;pig latin&rsquo;
+form.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> LengthGreaterThanOne <span style="color:#333">=</span> (
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">Kind.pipe</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">String.length</span> /&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">NaturalNumber.isGreaterThan</span>&gt;{<span style="color:#00d;font-weight:bold">1</span>}&lt;/<span style="color:#070">NaturalNumber.isGreaterThan</span>&gt;
+</span></span><span style="display:flex;"><span>  &lt;/<span style="color:#070">Kind.pipe</span>&gt;
+</span></span><span style="display:flex;"><span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> MoveFirstLetterToEndAndAddAy <span style="color:#333">=</span> (
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">Kind.lazyPipe</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">Kind.juxt</span>&gt;
+</span></span><span style="display:flex;"><span>      &lt;<span style="color:#070">String.first</span> /&gt;
+</span></span><span style="display:flex;"><span>      &lt;<span style="color:#070">String.tail</span> /&gt;
+</span></span><span style="display:flex;"><span>    &lt;/<span style="color:#070">Kind.juxt</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">Kind.uncurry</span>&gt;
+</span></span><span style="display:flex;"><span>      &lt;<span style="color:#070">String.append</span> /&gt;
+</span></span><span style="display:flex;"><span>    &lt;/<span style="color:#070">Kind.uncurry</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">String.append</span>&gt;{<span style="background-color:#fff0f0">&#34;ay&#34;</span>}&lt;/<span style="color:#070">String.append</span>&gt;
+</span></span><span style="display:flex;"><span>  &lt;/<span style="color:#070">Kind.lazyPipe</span>&gt;
+</span></span><span style="display:flex;"><span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> If <span style="color:#333">=</span> (
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">Kind.uncurry</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">Conditional.if</span> /&gt;
+</span></span><span style="display:flex;"><span>  &lt;/<span style="color:#070">Kind.uncurry</span>&gt;
+</span></span><span style="display:flex;"><span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> pigLatinWord <span style="color:#333">=</span> (
+</span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">If</span>&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">LengthGreaterThanOne</span> /&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">MoveFirstLetterToEndAndAddAy</span> /&gt;
+</span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">Function.identity</span> /&gt;
+</span></span><span style="display:flex;"><span>  &lt;/<span style="color:#070">If</span>&gt;
+</span></span><span style="display:flex;"><span>);
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>pigLatinWord(<span style="background-color:#fff0f0">&#34;hello&#34;</span>); <span style="color:#888">// &#34;ellohay&#34;
+</span></span></span><span style="display:flex;"><span>pigLatinWord(<span style="background-color:#fff0f0">&#34;a&#34;</span>); <span style="color:#888">// &#34;a&#34;
+</span></span></span></code></pre></div><h2 id="final-words">Final words</h2>
+<p>I&rsquo;m just a fan of representing point-free structure declaratively - there&rsquo;s a
+sort of code-as-data lispiness to it. Because a lot of point-free semantics is
+about transformation / composition, this form seems quite natural.</p>
+		</div>
+		<footer class="post__footer">
+			
+<div class="post__tags tags clearfix">
+	<svg class="tags__badge icon icon-tag" width="16" height="16" viewBox="0 0 32 32"><path d="M4 0h8s2 0 4 2l15 15s2 2 0 4L21 31s-2 2-4 0L2 16s-2-2-2-4V3s0-3 4-3m3 10a3 3 0 0 0 0-6 3 3 0 0 0 0 6"/></svg>
+	<ul class="tags__list">
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/typescript/" rel="tag">typescript</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/programming/" rel="tag">programming</a>
+		</li>
+		<li class="tags__item">
+			<a class="tags__link btn" href="/tags/type-system/" rel="tag">type-system</a>
+		</li>
+	</ul>
+</div>
+		</footer>
+	</article>
+</main>
+
+<div class="authorbox clearfix">
+	<figure class="authorbox__avatar">
+		<img alt="Alice Poteat avatar" src="/img/avatar.png" class="avatar" height="90" width="90">
+	</figure>
+	<div class="authorbox__header">
+		<span class="authorbox__name">About Alice Poteat</span>
+	</div>
+	<div class="authorbox__description">
+		software engineer and flawed human being
+	</div>
+</div>
+
+
+
+			</div>
+			<aside class="sidebar"><div class="widget-search widget">
+	<form class="widget-search__form" role="search" method="get" action="https://google.com/search">
+		<input class="widget-search__field" type="search" placeholder="Search…" value="" name="q" aria-label="Search…">
+		<input class="widget-search__submit" type="submit" value="Search">
+		<input type="hidden" name="sitesearch" value="https://code.lol/">
+	</form>
+</div>
+<div class="widget-recent widget">
+	<h4 class="widget__title">Recent Posts</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-categories widget">
+	<h4 class="widget__title">Categories</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/algorithms/">Algorithms</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/bioinformatics/">Bioinformatics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/mathematics/">Mathematics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/programming/">Programming</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/simulation/">Simulation</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/typescript/">Typescript</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-taglist widget">
+	<h4 class="widget__title">Tags</h4>
+	<div class="widget__content">
+		<a class="widget-taglist__link widget__link btn" href="/tags/ai/" title="Ai">Ai</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/algorithms/" title="Algorithms">Algorithms</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/architecture/" title="Architecture">Architecture</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/ast/" title="Ast">Ast</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/codemod/" title="Codemod">Codemod</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/curves/" title="Curves">Curves</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/cybersecurity/" title="Cybersecurity">Cybersecurity</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/demo/" title="Demo">Demo</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/design-patterns/" title="Design Patterns">Design Patterns</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/dijkstra/" title="Dijkstra">Dijkstra</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/efficiency/" title="Efficiency">Efficiency</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/extensibility/" title="Extensibility">Extensibility</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/factorization/" title="Factorization">Factorization</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/frontend/" title="Frontend">Frontend</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/functional-programming/" title="Functional Programming">Functional Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/javascript/" title="Javascript">Javascript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/lambda-calculus/" title="Lambda Calculus">Lambda Calculus</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/latex/" title="Latex">Latex</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/math/" title="Math">Math</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/mathematica/" title="Mathematica">Mathematica</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/meta/" title="Meta">Meta</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/number-theory/" title="Number Theory">Number Theory</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/parsing/" title="Parsing">Parsing</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/performance/" title="Performance">Performance</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/physics/" title="Physics">Physics</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/point-free/" title="Point-Free">Point-Free</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/programming/" title="Programming">Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/regression/" title="Regression">Regression</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/safety/" title="Safety">Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/strings/" title="Strings">Strings</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/tuples/" title="Tuples">Tuples</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-safety/" title="Type Safety">Type Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-guard/" title="Type-Guard">Type-Guard</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-system/" title="Type System">Type System</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/typescript/" title="Typescript">Typescript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/wip/" title="Wip">Wip</a>
+	</div>
+</div>
+</aside>
+		</div>
+		<footer class="footer">
+	<div class="container footer__container flex">
+		
+		<div class="footer__copyright">
+			&copy; 2026 Codeless Code.
+			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
+		</div>
+	</div>
+</footer>
+	</div>
+<script async defer src="/js/menu.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
+</body>
+</html>
