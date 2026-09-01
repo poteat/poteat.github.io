@@ -170,6 +170,12 @@
     <loc>https://code.lol/tags/parsing/</loc>
     <lastmod>2019-12-23T16:39:53-08:00</lastmod>
   </url><url>
+    <loc>https://code.lol/papers/ltl-icas-2019/</loc>
+    <lastmod>2019-06-02T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://code.lol/papers/</loc>
+    <lastmod>2019-06-02T00:00:00+00:00</lastmod>
+  </url><url>
     <loc>https://code.lol/tags/factorization/</loc>
     <lastmod>2019-03-10T15:48:49-04:00</lastmod>
   </url><url>
@@ -229,5 +235,14 @@
   </url><url>
     <loc>https://code.lol/about/</loc>
     <lastmod>2019-01-25T16:24:07-05:00</lastmod>
+  </url><url>
+    <loc>https://code.lol/papers/twist-jcb-2018/</loc>
+    <lastmod>2018-01-01T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://code.lol/papers/twist-acmbcb-2017/</loc>
+    <lastmod>2017-08-20T00:00:00+00:00</lastmod>
+  </url><url>
+    <loc>https://code.lol/papers/bezier-mbmb-2017/</loc>
+    <lastmod>2017-04-01T00:00:00+00:00</lastmod>
   </url>
 </urlset>
