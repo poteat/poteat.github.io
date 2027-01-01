@@ -1,38 +1,33 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-	<channel>
-		<title>Algorithms on Codeless Code</title>
-		<link>https://code.lol/categories/algorithms/</link>
-		<description>Recent content in Algorithms on Codeless Code</description>
-		<generator>Hugo</generator>
-		<language>en-us</language>
-		
-		
-		
-		
-			<lastBuildDate>Sat, 09 Jan 2021 15:18:24 -0800</lastBuildDate>
-		
-			<atom:link href="https://code.lol/categories/algorithms/index.xml" rel="self" type="application/rss+xml" />
-			<item>
-				<title>String Deduplication on the Type Level</title>
-				<link>https://code.lol/post/programming/type-level-dedupe/</link>
-				<pubDate>Sat, 09 Jan 2021 15:18:24 -0800</pubDate>
-				<guid>https://code.lol/post/programming/type-level-dedupe/</guid>
-				<description>&lt;p&gt;Solving the classic string deduplication algorithm entirely within TypeScript&amp;rsquo;s type system using literal string types and recursive type manipulation.&lt;/p&gt;</description>
-			</item>
-			<item>
-				<title>Dijkstra&#39;s Shunting Yard in Typescript</title>
-				<link>https://code.lol/post/algorithms/shunting-yard/</link>
-				<pubDate>Mon, 23 Dec 2019 16:39:53 -0800</pubDate>
-				<guid>https://code.lol/post/algorithms/shunting-yard/</guid>
-				<description>&lt;p&gt;A functional TypeScript implementation of Dijkstra&amp;rsquo;s classic algorithm for parsing mathematical expressions, converting infix notation to reverse Polish notation for stack-based evaluation.&lt;/p&gt;</description>
-			</item>
-			<item>
-				<title>Pythagorean Triple Problem in Sub-linear Time</title>
-				<link>https://code.lol/post/algorithms/pythagorean-triple/</link>
-				<pubDate>Sun, 10 Mar 2019 15:48:49 -0400</pubDate>
-				<guid>https://code.lol/post/algorithms/pythagorean-triple/</guid>
-				<description>&lt;p&gt;We explore a solution to finding Pythagorean triples with a product constraint, achieving O(√n) time complexity by reducing the problem to the well-known 3SUM problem.&lt;/p&gt;</description>
-			</item>
-	</channel>
+  <channel>
+    <title>Algorithms on Codeless Code</title>
+    <link>https://code.lol/categories/algorithms/</link>
+    <description>Recent content in Algorithms on Codeless Code</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Sat, 09 Jan 2021 15:18:24 -0800</lastBuildDate>
+    <atom:link href="https://code.lol/categories/algorithms/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>String Deduplication on the Type Level</title>
+      <link>https://code.lol/post/programming/type-level-dedupe/</link>
+      <pubDate>Sat, 09 Jan 2021 15:18:24 -0800</pubDate>
+      <guid>https://code.lol/post/programming/type-level-dedupe/</guid>
+      <description>&lt;p&gt;Solving the classic string deduplication algorithm entirely within TypeScript&amp;rsquo;s type system using literal string types and recursive type manipulation.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Dijkstra&#39;s Shunting Yard in Typescript</title>
+      <link>https://code.lol/post/algorithms/shunting-yard/</link>
+      <pubDate>Mon, 23 Dec 2019 16:39:53 -0800</pubDate>
+      <guid>https://code.lol/post/algorithms/shunting-yard/</guid>
+      <description>&lt;p&gt;A functional TypeScript implementation of Dijkstra&amp;rsquo;s classic algorithm for parsing mathematical expressions, converting infix notation to reverse Polish notation for stack-based evaluation.&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Pythagorean Triple Problem in Sub-linear Time</title>
+      <link>https://code.lol/post/algorithms/pythagorean-triple/</link>
+      <pubDate>Sun, 10 Mar 2019 15:48:49 -0400</pubDate>
+      <guid>https://code.lol/post/algorithms/pythagorean-triple/</guid>
+      <description>&lt;p&gt;We explore a solution to finding Pythagorean triples with a product constraint, achieving O(√n) time complexity by reducing the problem to the well-known 3SUM problem.&lt;/p&gt;</description>
+    </item>
+  </channel>
 </rss>

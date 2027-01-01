@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html class="no-js" lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Closed-Form Ray Tracing - Codeless Code</title>
+	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
+	<meta name="description" content="">
+		<meta property="og:url" content="https://code.lol/post/programming/closed-form-ray-tracing/">
+  <meta property="og:site_name" content="Codeless Code">
+  <meta property="og:title" content="Closed-Form Ray Tracing">
+  <meta property="og:description" content="In lieu of marching, we are interested in deriving closed forms for a variety of constitutive structures and associated operators such that it becomes feasible to map from a camera ray r to its traversal distance d in one closed form step:
+rd This allows a fragment shader to efficiently compute the color of a screen pixel, by embedding the scene geometry in an algebraic structure. We therefore avoid storing per-vertex data, and can symbolically solve for gradients etc. that result in lighting and shadows that also avoid marching.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="post">
+    <meta property="article:published_time" content="2027-01-01T01:37:00-08:00">
+    <meta property="article:modified_time" content="2027-01-01T01:37:00-08:00">
+    <meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="dns-prefetch" href="//fonts.googleapis.com">
+	<link rel="dns-prefetch" href="//fonts.gstatic.com">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:400,400i,700">
+
+	<link rel="stylesheet" href="/css/style.css">
+	<link rel="stylesheet" href="/css/custom.css"><link rel="stylesheet" href="/css/papers.css">
+
+	<link rel="shortcut icon" href="/favicon.ico">
+		
+		
+</head>
+<body class="body">
+	<div class="container container--outer">
+		<header class="header">
+	<div class="container header__container">
+		
+	<div class="logo">
+		<a class="logo__link" href="/" title="Codeless Code" rel="home">
+			<div class="logo__item logo__text">
+					<div class="logo__title">Codeless Code</div>
+					<div class="logo__tagline">Blog of Alice Poteat</div>
+				</div>
+		</a>
+	</div>
+		
+<nav class="menu">
+	<button class="menu__btn" aria-haspopup="true" aria-expanded="false" tabindex="0">
+		<span class="menu__btn-title" tabindex="-1">Menu</span>
+	</button>
+	<ul class="menu__list">
+		<li class="menu__item">
+			<a class="menu__link" href="/about/">
+				
+				<span class="menu__text">about</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/papers/">
+				
+				<span class="menu__text">papers</span>
+				
+			</a>
+		</li>
+		<li class="menu__item">
+			<a class="menu__link" href="/contact/">
+				
+				<span class="menu__text">Contact</span>
+				
+			</a>
+		</li>
+	</ul>
+</nav>
+
+	</div>
+</header>
+		<div class="wrapper flex">
+			<div class="primary">
+			
+<main class="main" role="main">
+	<article class="post">
+		<header class="post__header">
+			<h1 class="post__title">Closed-Form Ray Tracing</h1>
+			<div class="post__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2027-01-01T01:37:00-08:00">January 01, 2027</time></div></div>
+		</header>
+		<div class="content post__content clearfix">
+			<p>In lieu of marching, we are interested in deriving closed forms for a variety of constitutive structures and associated operators such that it becomes feasible to map from a camera ray <em>r</em> to its traversal distance <em>d</em> in one closed form step:</p>
+<div style="margin-bottom:1.25rem">
+<svg viewBox="0 -5 650 240" role="img" aria-label="A unit ray r leaves the camera, passes through a pixel on the image plane, and hits a surface at distance d from the camera. Only the part of the surface around the hit point is visible." style="display:block;width:100%;height:auto;font:italic 22px 'Times New Roman',Times,serif">
+<defs><radialGradient id="ray-fade" gradientUnits="userSpaceOnUse" cx="520" cy="70.3" r="62"><stop offset=".1" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="ray-local" maskUnits="userSpaceOnUse" x="440" y="-10" width="160" height="160"><circle cx="520" cy="70.3" r="62" fill="url(#ray-fade)"/></mask></defs>
+<g mask="url(#ray-local)"><path d="M490 25C495 22 507 11 517 5C528 -0 541 -4 555 -7C570 -9 598 -17 604 -11C610 -4 595 19 594 34C593 48 594 62 597 77C601 92 620 112 614 121C608 131 575 128 558 133C542 139 527 145 514 153C501 161 487 185 480 181C473 177 471 146 470 129C469 112 470 95 473 78C477 60 487 34 490 25Z" fill="#e4e4e4"/><path d="M490 25C487 34 477 60 473 78C470 95 469 112 470 129C471 146 478 173 480 181M499 17C496 25 486 51 483 68C480 85 479 102 481 119C482 136 490 161 492 170M510 10C507 18 497 43 494 60C492 76 491 93 493 109C494 126 503 151 504 160M522 3C519 12 510 36 507 53C505 69 505 85 506 101C508 117 517 142 519 150M535 -2C533 6 524 31 522 47C519 62 519 78 522 94C524 110 533 134 535 142M550 -6C548 2 539 26 537 42C536 57 536 72 538 88C541 104 550 127 552 135M566 -8C565 -1 556 22 555 38C553 53 554 68 556 83C559 99 569 122 572 130M584 -10C583 -3 575 20 574 35C572 50 573 65 576 80C579 95 589 117 592 125M604 -11C602 -3 595 19 594 34C593 48 594 62 597 77C601 92 611 114 614 121M490 25C495 22 507 11 517 5C528 -0 541 -4 555 -7C570 -9 596 -10 604 -11M482 45C487 41 499 29 511 24C522 18 534 14 549 11C564 8 590 7 599 6M476 64C481 61 494 48 505 42C517 36 530 32 545 28C560 25 587 23 595 22M472 84C477 80 491 67 502 61C514 54 527 50 542 46C558 42 585 40 594 39M470 103C475 99 489 86 501 79C513 73 526 67 542 63C557 59 585 57 594 55M470 123C475 119 489 105 501 98C514 91 527 85 543 81C559 77 587 73 596 72M471 142C477 138 491 124 504 116C516 109 530 103 546 98C562 94 591 90 600 88M475 162C480 157 495 142 508 135C521 127 535 121 551 116C568 111 597 107 606 105M480 181C486 177 501 161 514 153C527 145 542 139 558 133C575 128 605 123 614 121" stroke="#666" fill="none"/></g>
+<path d="M60 172L225 101.5M60 172L275 82.5M60 172L275 158.5M60 172L225 177.5" stroke="#ccc" fill="none"/>
+<path d="M275 124.5L520 70.3" stroke="#000" stroke-width="1.5"/>
+<path d="M225 101.5L275 82.5V158.5L225 177.5Z" fill="#fff" fill-opacity=".85" stroke="#000"/>
+<path d="M235 97.7V173.7M245 93.9V169.9M255 90.1V166.1M265 86.3V162.3M225 116.7L275 97.7M225 131.9L275 112.9M225 147.1L275 128.1M225 162.3L275 143.3" stroke="#ccc" fill="none"/>
+<path d="M245 124.3L255 120.5V135.7L245 139.5Z" fill="#e22d30" fill-opacity=".25" stroke="#e22d30"/>
+<path d="M60 172L250 130" stroke="#000" stroke-width="1.5"/>
+<path d="M250 130L275 124.5" stroke="#000" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M60 172L139 154.5" stroke="#e22d30" stroke-width="3"/>
+<path d="M150 152.1L137.5 160.5L134.9 149.8Z" fill="#e22d30"/>
+<circle cx="60" cy="172" r="5"/><circle cx="250" cy="130" r="3"/><circle cx="520" cy="70.3" r="5"/>
+<path transform="translate(60 172) rotate(-12.47)" d="M0 52q0 12 14 12H221.5q14 0 14 12q0-12 14-12H457q14 0 14-12" stroke="#000" stroke-width="1.5" fill="none"/>
+<text x="102" y="146" fill="#e22d30" text-anchor="middle">r</text><text x="312" y="219" text-anchor="middle">d</text>
+</svg>
+</div>
+<p>This allows a fragment shader to efficiently compute the color of a screen pixel, by embedding the scene geometry in an algebraic structure. We therefore avoid storing per-vertex data, and can symbolically solve for gradients etc. that result in lighting and shadows that also avoid marching.</p>
+<p>This approach is more constrained than SDFs in that the surfaces must be analytically solvable in the first place, but is considerably more performant.</p>
+<nav aria-label="Table of contents" style="margin-bottom:1.25rem">
+<div style="padding-left:0rem"><a href="#1-primitives">1. Primitives</a></div>
+<div style="padding-left:1.5rem"><a href="#11-sphere">1.1. Sphere</a></div>
+<div style="padding-left:1.5rem"><a href="#12-box">1.2. Box</a></div>
+<div style="padding-left:1.5rem"><a href="#13-cylinder">1.3. Cylinder</a></div>
+<div style="padding-left:0rem"><a href="#2-operators">2. Operators</a></div>
+<div style="padding-left:1.5rem"><a href="#21-union">2.1. Union</a></div>
+<div style="padding-left:1.5rem"><a href="#22-blends">2.2. Blends</a></div>
+<div style="padding-left:3rem"><a href="#221-sphere-to-sphere-blending">2.2.1. Sphere-to-Sphere Blending</a></div>
+<div style="padding-left:3rem"><a href="#222-sphere-to-box-blending">2.2.2. Sphere-to-Box Blending</a></div>
+<div style="padding-left:3rem"><a href="#223-box-to-box-blending">2.2.3. Box-to-Box Blending</a></div>
+<div style="padding-left:1.5rem"><a href="#23-cuts">2.3. Cuts</a></div>
+<div style="padding-left:3rem"><a href="#231-sphere-to-sphere-cut">2.3.1. Sphere-to-Sphere Cut</a></div>
+<div style="padding-left:1.5rem"><a href="#24-domain-repetition">2.4. Domain Repetition</a></div>
+<div style="padding-left:3rem"><a href="#241-linear-domain-repetition">2.4.1. Linear Domain Repetition</a></div>
+<div style="padding-left:3rem"><a href="#242-radial-domain-repetition">2.4.2. Radial Domain Repetition</a></div>
+<div style="padding-left:3rem"><a href="#243-stochastic-domain-repetition">2.4.3. Stochastic Domain Repetition</a></div>
+<div style="padding-left:1.5rem"><a href="#25-symbolic-anti-aliasing">2.5. Symbolic Anti-Aliasing</a></div>
+<div style="padding-left:0rem"><a href="#3-case-studies">3. Case Studies</a></div>
+<div style="padding-left:1.5rem"><a href="#31-motor-stator-model-with-ball-bearings">3.1. Motor-Stator Model with Ball Bearings</a></div>
+</nav>
+<h1 id="1-primitives">1. Primitives</h1>
+<h2 id="11-sphere">1.1. Sphere</h2>
+<p>A sphere is parameterized by a position and a radius <em>R</em>. For all of these primitive shapes, we’ll define <em>c</em> as the vector translated by the camera position in the standard sense. This article elides the derivations.</p>
+<div>
+$$
+\begin{array}{l|l}
+& \lVert d\,r - c \rVert = R \\[4pt]
+\hline
+\text{Distance} & d = c \cdot r - \sqrt{(c \cdot r)^2 - c \cdot c + R^2} \\[4pt]
+\hline
+\text{Normal} & n = \dfrac{d\,r - c}{R}
+\end{array}
+$$
+</div>
+<p>Interestingly complex solutions can give rise to analytic halo-like effects, which we cover in 2.5.</p>
+<p>The demo lights according to the normal wrt. the cursor projected onto the front-plane of the object.</p>
+<div class="sphere-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray sphere with rings around the point that faces the pointer, lit from that direction. A thin red line runs around its equator." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.7738, -0.1896]; // where the sphere faces while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -sqrt(pixel))), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// the average color of the rings from s - w / 2 to s + w / 2, with a red line at a
+fn paint(color: f32, s: f32, w: f32, a: f32) -> vec3f {
+  let low = s - w / 2.0;
+  let high = s + w / 2.0;
+  let red = max(min(high, a + 0.08) - max(low, a - 0.08), 0.0) / w;
+  return mix(vec3f(color * (1.0 - 0.25 * (odd(high) - odd(low)) / w)), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let q = (2.0 * at.xy - u.size) / u.size.y * vec2f(1.0, -1.0);
+  let r = normalize(vec3f(q, -2.6));
+  let c = vec3f(0.0, 0.0, -4.0);
+  let R = 1.0;
+  let b = dot(c, r);
+  let h = b * b - dot(c, c) + R * R;
+  // if h < 0, the two distances are complex. the real part, b, is where the ray comes closest to the sphere
+  let pixel = b * 2.0 / (u.size.y * length(vec3f(q, -2.6))); // the width of a pixel at that distance
+  // the imaginary part, sqrt(-h), gives the gap between the ray and the sphere. in pixels, that is how much of this one it covers
+  let close = sqrt(max(R * R - h, 0.0));
+  let cover = clamp(0.5 - (close - R) / pixel, 0.0, 1.0);
+  // at the outline, the middle of that part is what shows
+  let inner = min(close, R - 0.5 * cover * pixel);
+  let d = b - sqrt(R * R - inner * inner);
+  let n = normalize(d * r - c);
+  // the light shines from the pointer, projected onto the plane that touches the front of the sphere
+  let l = normalize(vec3f(u.light * 3.0 / 2.6, 1.0));
+  // rings: the rounded distance, along the surface, to the point of the sphere that faces the light, odd ones darker.
+  // sixteen of them reach from pole to pole, so the equator is where the distance is 8 before rounding: the red line
+  let rings = 16.0 / 3.14159265;
+  let s = atan2(length(cross(n, l)), dot(n, l)) * rings;
+  let slope = (n * dot(n, l) - l) / max(length(cross(n, l)), 1e-4) * rings / R;
+  // a little light also comes from the camera
+  let lit = 0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(dot(n, l), 0.0);
+  return vec4f(mix(vec3f(1.0), paint(lit, s, spread(slope, n, r, pixel), 8.0), cover), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const w = canvas.width, H = canvas.height, image = context.createImageData(w, H), l = light.map(v => v * 3 / 2.6), m = Math.hypot(...l, 1);
+      for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < w; x++, i += 4) {
+        const qx = (2 * x + 1 - w) / H, qy = (H - 2 * y - 1) / H, k = Math.hypot(qx, qy, 2.6), b = 10.4 / k, h = b * b - 15;
+        const d = (b - Math.sqrt(Math.max(h, 0))) / k, a = (d * qx * l[0] + d * qy * l[1] + 4 - 2.6 * d) / m;
+        const s = Math.acos(Math.max(-1, Math.min(1, a))) * 16 / Math.PI, lit = 0.15 + 0.35 * Math.sqrt(Math.max(h, 0)) + 0.4 * Math.max(0, a), c = h > 0 ? lit * (Math.round(s) % 2 ? 0.75 : 1) : 1;
+        image.data.set(h > 0 && Math.abs(s - 8) < 0.08 ? [226, 45, 48, 255] : [c * 255, c * 255, c * 255, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h2 id="12-box">1.2. Box</h2>
+<p>It’s a box, indices correspond to axis.</p>
+<div>
+$$
+\begin{array}{l|l}
+& \max \dfrac{\lvert d\,r_i - c_i \rvert}{b_i} = 1 \\[10pt]
+\hline
+\text{Distance} & d = \max \left( \dfrac{c_i}{r_i} - \dfrac{b_i}{\lvert r_i \rvert} \right) \quad \text{if} \quad d \le \min \left( \dfrac{c_i}{r_i} + \dfrac{b_i}{\lvert r_i \rvert} \right) \\[10pt]
+\hline
+\text{Normal} & n = -\operatorname{sgn}(r_k)\,e_k, \quad k = \operatorname{argmax} \left( \dfrac{c_i}{r_i} - \dfrac{b_i}{\lvert r_i \rvert} \right)
+\end{array}
+$$
+</div>
+<p>Demo primitives are also oriented towards the front-plane cursor projection to convey their full shape.</p>
+<div class="box-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray cube with rings around the middle of its front face, which turns to face the pointer. A thin red line runs around its waist." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.7143, -0.1750]; // where the box faces while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -1e-3)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// the average color of the rings from s - w / 2 to s + w / 2, with a red line at a
+fn paint(color: f32, s: f32, w: f32, a: f32) -> vec3f {
+  let low = s - w / 2.0;
+  let high = s + w / 2.0;
+  let red = max(min(high, a + 0.08) - max(low, a - 0.08), 0.0) / w;
+  return mix(vec3f(color * (1.0 - 0.25 * (odd(high) - odd(low)) / w)), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+// the angles from the ray to the edges between planes a and b, positive on the side where the box is. an edge and the camera span
+// a plane, so each of these is exact. a and b are the planes' positions along their own axes, where the ray is ra and rb
+fn edges(a: vec3f, b: vec3f, ra: vec3f, rb: vec3f, s: vec3f) -> vec3f { return (b * ra - a * rb) * s / sqrt(a * a + b * b); }
+// how much of the pixel is between two opposite edges, which are this many pixels away
+fn strip(a: vec3f, b: vec3f) -> vec3f {
+  return max(clamp(0.5 + a, vec3f(0.0), vec3f(1.0)) + clamp(0.5 + b, vec3f(0.0), vec3f(1.0)) - 1.0, vec3f(0.0));
+}
+// the color of the face across the given axis, which the ray reaches at distance d
+fn face(axis: vec3f, d: f32, c: vec3f, r: vec3f, b: f32, angle: f32) -> vec3f {
+  let n = -sign(c) * axis; // n.z is n . l, as the box faces l
+  // the sides are at right angles to l, so a little light from the camera tells them apart
+  let color = 0.15 + 0.35 * dot(n, -r) + 0.4 * max(n.z, 0.0);
+  // rings: the rounded distance, along the surface, to the middle of the face that faces the pointer, odd ones darker.
+  // on a side, it is the straight line after folding that side flat.
+  // the red line is where the distance is 8 before rounding, around the four sides
+  let p = d * r - c;
+  let across = p * (1.0 - axis) * vec3f(1.0, 1.0, 0.0);
+  let way = select(across + vec3f(0.0, 0.0, p.z - 2.0 * b), across, axis.z == 1.0);
+  return paint(color, length(way) / 0.2, spread(normalize(way) / 0.2, n, r, d * angle), 8.0);
+}
+fn shade(at: vec2f) -> vec3f {
+  let q = (2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0);
+  let b = vec3f(0.75);
+  let z = 4.0;
+  // l points from the center of the box to the pointer, projected onto the plane in front of the box
+  let l = normalize(vec3f(u.light * (z - b.z) / 2.6, 1.0));
+  let x = normalize(vec3f(l.z, 0.0, -l.x));
+  let Q = mat3x3f(x, cross(l, x), l);
+  // turn the ray and the center instead of the box: v * Q is the transpose of Q times v
+  let angle = 2.0 / (u.size.y * length(vec3f(q, -2.6))); // the width of a pixel at distance 1
+  var r = normalize(vec3f(q, -2.6)) * Q;
+  r = select(r, vec3f(1e-6), abs(r) < vec3f(1e-6));
+  let c = vec3f(0.0, 0.0, -z) * Q;
+  // the planes on the camera's side and the ones behind them. the camera sees a side only if it is beyond that side's plane
+  let s = select(vec3f(-1.0), vec3f(1.0), c >= vec3f(0.0));
+  let near = c - s * b;
+  let far = c + s * b;
+  let seen = s * near > vec3f(0.0);
+  // the ray hits a side if it passes inside all four of its edges. there is no square root, so no complex distance:
+  // instead, the angles to the edges tell how much of the pixel the box covers, and how much of it each side does
+  let first = edges(near, far.yzx, r, r.yzx, s * s.yzx) / angle;
+  let second = edges(near.yzx, far, r.yzx, r, s * s.yzx) / angle;
+  let between = edges(near.yzx, near, r.yzx, r, s * s.yzx) / angle;
+  let none = vec3f(1e9);
+  // the outline is where a side that the camera sees meets one that it does not
+  var out = min(select(none, first, seen), select(none, second, seen.yzx));
+  out = min(out, min(select(none, between, seen & !seen.yzx), select(none, -between, seen.yzx & !seen)));
+  let cover = clamp(0.5 + min(out.x, min(out.y, out.z)), 0.0, 1.0);
+  if (cover == 0.0) { return vec3f(1.0); }
+  // a side can be thinner than the pixel, so it takes both of its edges to tell its share
+  let share = select(vec3f(0.0), strip(between, first) * strip(-between.zxy, second.zxy), seen);
+  // where the ray reaches each side, no further than the box goes
+  let middle = length(c);
+  let d = clamp(s * near / max(s * r, vec3f(1e-6)), vec3f(middle - 1.3), vec3f(middle + 1.3));
+  var color = vec3f(0.0);
+  if (share.x > 0.0) { color += share.x * face(vec3f(1.0, 0.0, 0.0), d.x, c, r, b.z, angle); }
+  if (share.y > 0.0) { color += share.y * face(vec3f(0.0, 1.0, 0.0), d.y, c, r, b.z, angle); }
+  if (share.z > 0.0) { color += share.z * face(vec3f(0.0, 0.0, 1.0), d.z, c, r, b.z, angle); }
+  return mix(vec3f(1.0), color / max(share.x + share.y + share.z, 1e-6), cover);
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const w = canvas.width, H = canvas.height, image = context.createImageData(w, H), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const unit = v => { const m = Math.hypot(...v); return v.map(a => a / m); }, half = 0.75;
+      const l = unit([...light.map(v => v * (4 - half) / 2.6), 1]), x = unit([l[2], 0, -l[0]]);
+      const axes = [x, [l[1] * x[2] - l[2] * x[1], l[2] * x[0] - l[0] * x[2], l[0] * x[1] - l[1] * x[0]], l];
+      const c = axes.map(a => -4 * a[2]);
+      for (let y = 0, i = 0; y < H; y++) for (let X = 0; X < w; X++, i += 4) {
+        const ray = unit([(2 * X + 1 - w) / H, (H - 2 * y - 1) / H, -2.6]);
+        let near = -Infinity, far = Infinity, v = 1;
+        for (let k = 0; k < 3; k++) {
+          const r = dot(axes[k], ray) || 1e-9, a = c[k] / r, e = half / Math.abs(r);
+          if (a - e > near) { near = a - e; v = 0.15 + 0.35 * Math.abs(r) + (k === 2 && r < 0 ? 0.4 : 0); }
+          far = Math.min(far, a + e);
+        }
+        const p = axes.map((a, k) => near * dot(a, ray) - c[k]);
+        const s = (p[2] > half - 1e-6 ? Math.hypot(p[0], p[1]) : Math.hypot(Math.min(Math.abs(p[0]), Math.abs(p[1])), 2 * half - p[2])) / 0.2;
+        v = near > far ? 1 : v * (Math.round(s) % 2 ? 0.75 : 1);
+        image.data.set(near <= far && Math.abs(s - 8) < 0.08 ? [226, 45, 48, 255] : [v * 255, v * 255, v * 255, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h2 id="13-cylinder">1.3. Cylinder</h2>
+<p>A cylinder is just a mix of the prior two; the radial axis is specified via perpendiculars and the linear axis is denoted as parallels.</p>
+<div>
+$$
+\begin{array}{l|l}
+& \max \left( \dfrac{\lVert d\,r_\perp - c_\perp \rVert}{R},\ \dfrac{\lvert d\,r_\parallel - c_\parallel \rvert}{h} \right) = 1 \\[10pt]
+\hline
+\text{Distance} & d = \max \left( d_\perp^-,\ d_\parallel^- \right) \quad \text{if} \quad d \le \min \left( d_\perp^+,\ d_\parallel^+ \right) \\[6pt]
+& d_\perp^\pm = \dfrac{c_\perp \cdot r_\perp \pm \sqrt{(c_\perp \cdot r_\perp)^2 - (r_\perp \cdot r_\perp)(c_\perp \cdot c_\perp - R^2)}}{r_\perp \cdot r_\perp} \\[12pt]
+& d_\parallel^\pm = \dfrac{c_\parallel}{r_\parallel} \pm \dfrac{h}{\lvert r_\parallel \rvert} \\[10pt]
+\hline
+\text{Normal} & n = \begin{cases} \dfrac{d\,r_\perp - c_\perp}{R} & d = d_\perp^- \\[8pt] -\operatorname{sgn}(r_\parallel)\,e_\parallel & d = d_\parallel^- \end{cases}
+\end{array}
+$$
+</div>
+<div class="cylinder-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray cylinder with rings around the middle of its front end, which turns to face the pointer. A thin red line runs around its waist." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.7738, -0.1896]; // where the cylinder faces while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// the average color of the rings from s - w / 2 to s + w / 2, with a red line at a
+fn paint(color: f32, s: f32, w: f32, a: f32) -> vec3f {
+  let low = s - w / 2.0;
+  let high = s + w / 2.0;
+  let red = max(min(high, a + 0.08) - max(low, a - 0.08), 0.0) / w;
+  return mix(vec3f(color * (1.0 - 0.25 * (odd(high) - odd(low)) / w)), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+// how much of the pixel is inside the circle of radius a around the axis, at the point o on a flat end, and which way its edge faces
+struct Disc { cover: f32, out: vec3f };
+fn disc(o: vec3f, a: f32, r: vec3f, pixel: f32) -> Disc {
+  let m = length(o.xy);
+  let slope = vec3f(o.xy / m, 0.0) - vec3f(0.0, 0.0, dot(o.xy / m, r.xy) / (sign(r.z) * max(abs(r.z), 1e-4)));
+  return Disc(clamp(0.5 + (a - m) / max(pixel * length(slope), 1e-6), 0.0, 1.0), normalize(slope));
+}
+// how much of the pixel is inside both. it depends on whether their edges face the same way, across each other, or opposite ways
+fn both(a: Disc, b: Disc) -> f32 {
+  let way = dot(a.out, b.out);
+  return mix(a.cover * b.cover, select(max(a.cover + b.cover - 1.0, 0.0), min(a.cover, b.cover), way > 0.0), abs(way));
+}
+fn shade(at: vec2f) -> vec3f {
+  let q = (2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0);
+  let R = 0.6;
+  let h = 1.0;
+  let z = 4.0;
+  // l points from the center of the cylinder to the pointer, projected onto the plane in front of it
+  let l = normalize(vec3f(u.light * (z - h) / 2.6, 1.0));
+  let x = normalize(vec3f(l.z, 0.0, -l.x));
+  let Q = mat3x3f(x, cross(l, x), l);
+  // turn the ray and the center instead of the cylinder: v * Q is the transpose of Q times v.
+  // then xy is the part perpendicular to the axis, and z the part along it
+  let angle = 2.0 / (u.size.y * length(vec3f(q, -2.6))); // the width of a pixel at distance 1
+  var r = normalize(vec3f(q, -2.6)) * Q;
+  r = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4));
+  let c = vec3f(0.0, 0.0, -z) * Q;
+  let m = dot(c.xy, r.xy);
+  let k = dot(r.xy, r.xy);
+  let g = m * m - k * (dot(c.xy, c.xy) - R * R);
+  // if g < 0, the two distances to the round side are complex. the real part is where the ray comes closest to it,
+  // and the imaginary part gives the gap between them
+  let middle = m / k;
+  let root = sqrt(max(g, 0.0)) / k;
+  let ends = vec2f(c.z / r.z - h / abs(r.z), c.z / r.z + h / abs(r.z));
+  let gap = (sqrt(max(R * R - g / k, 0.0)) - R) / (max(middle, 1e-3) * angle);
+  // how much of the pixel is inside the circle around each end
+  let a = ends.x * r - c;
+  let b = ends.y * r - c;
+  let front = vec3f(0.0, 0.0, -sign(r.z));
+  let near = disc(a, R, r, clamp(ends.x, 0.0, 6.0) * angle);
+  let far = disc(b, R, r, clamp(ends.y, 0.0, 6.0) * angle);
+  // the outline is the round side's where the ray comes closest to the axis between the ends, and the ends' elsewhere
+  let cover = select(near.cover + far.cover - both(near, far), clamp(0.5 - gap, 0.0, 1.0), ends.x < middle && middle < ends.y);
+  if (cover == 0.0) { return vec3f(1.0); }
+  let light = vec3f(0.0, 0.0, 0.4); // the cylinder faces the light, which is at right angles to the side,
+  // so a little light from the camera shows that it is round. it is what the near end leaves of the outline
+  let side = clamp(1.0 - near.cover / cover, 0.0, 1.0);
+  // rings: the rounded distance, along the surface, to the middle of the end that faces the pointer, odd ones darker.
+  // the red line is the equator, where that distance is R + h, or 8 before rounding
+  var color = vec3f(0.0);
+  if (side > 0.0) {
+    let d = clamp(middle - root, ends.x, ends.y);
+    let p = d * r - c;
+    let n = vec3f(normalize(p.xy), 0.0);
+    color += side * paint(0.15 + 0.35 * max(dot(n, -r), 0.0), (R + h - p.z) / 0.2, spread(vec3f(0.0, 0.0, 5.0), n, r, d * angle, sqrt(d * angle * k)), 8.0);
+  }
+  if (side < 1.0) {
+    let lit = 0.15 + 0.35 * dot(front, -r) + max(dot(front, light), 0.0);
+    color += (1.0 - side) * paint(lit, length(a.xy) / 0.2, spread(vec3f(normalize(a.xy) * 5.0, 0.0), front, r, ends.x * angle, 1e-3), 8.0);
+  }
+  return mix(vec3f(1.0), color, cover);
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const w = canvas.width, H = canvas.height, image = context.createImageData(w, H), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const unit = v => { const m = Math.hypot(...v); return v.map(a => a / m); }, R = 0.6, h = 1;
+      const l = unit([...light.map(v => v * (4 - h) / 2.6), 1]), x = unit([l[2], 0, -l[0]]);
+      const axes = [x, [l[1] * x[2] - l[2] * x[1], l[2] * x[0] - l[0] * x[2], l[0] * x[1] - l[1] * x[0]], l];
+      const c = axes.map(a => -4 * a[2]), e = c[0] * c[0] + c[1] * c[1] - R * R;
+      for (let y = 0, i = 0; y < H; y++) for (let X = 0; X < w; X++, i += 4) {
+        const ray = unit([(2 * X + 1 - w) / H, (H - 2 * y - 1) / H, -2.6]);
+        const r = axes.map(a => dot(a, ray) || 1e-9), m = c[0] * r[0] + c[1] * r[1], k = r[0] * r[0] + r[1] * r[1], g = m * m - k * e;
+        const side = (m - Math.sqrt(g)) / k, end = c[2] / r[2] - h / Math.abs(r[2]), d = Math.max(side, end);
+        const hit = g >= 0 && d <= Math.min((m + Math.sqrt(g)) / k, c[2] / r[2] + h / Math.abs(r[2]));
+        const p = r.map((v, j) => d * v - c[j]), o = side > end ? [p[0] / R, p[1] / R, 0] : [0, 0, -Math.sign(r[2])];
+        const s = (side > end ? R + h - p[2] : Math.hypot(p[0], p[1])) / 0.2, lit = 0.15 - 0.35 * dot(o, r) + 0.4 * Math.max(0, o[2]);
+        const v = hit ? lit * (Math.round(s) % 2 ? 0.75 : 1) : 1;
+        image.data.set(hit && Math.abs(s - 8) < 0.08 ? [226, 45, 48, 255] : [v * 255, v * 255, v * 255, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h1 id="2-operators">2. Operators</h1>
+<h2 id="21-union">2.1. Union</h2>
+<p>To include two primitives in the same scene, the mathematically cleanest method is to solve for the distance of both primitives and take the minimum. This doesn’t scale particularly well though, so in practice I would recommend assigning each object a bounding set of points and use a vertex shader, to figure out in the hardware the set of primitives implicated for a particular screen coordinate.</p>
+<p>When using vertex shaders for this, if the vertex bounds overlap, you fallback to finding the minimal distance in your fragment shader.</p>
+<div>
+$$
+\begin{array}{l|l}
+& \bigcup S_k \\[4pt]
+\hline
+\text{Distance} & d = \min d_k \\[4pt]
+\hline
+\text{Normal} & n = n_k, \quad k = \operatorname{argmin} d_k
+\end{array}
+$$
+</div>
+<div class="union-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray cylinder, cube and sphere that turn to face the pointer. The sphere cuts into the cube." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const objects = [[1.3, 0.2, -4, 0.85], [0.1, -0.15, -4.3, 0.9], [-1.6, 0, -4.6, 0.9]]; // sphere, box, cylinder: center and scale
+  const rest = [-0.7738, -0.1896]; // where the objects face while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = least => { const k = Math.max(least, Math.min(devicePixelRatio || 1, 2)); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f, objects: array<vec4f, 3> };
+@group(0) @binding(0) var<uniform> u: U;
+struct V { @builtin(position) clip: vec4f, @location(0) at: vec3f, @location(1) @interpolate(flat) k: u32 };
+struct Hit { color: vec3f, cover: f32, d: f32, n: vec3f, least: f32 }; // least is for spread, below
+// the axes of an object, the last of which points to the pointer, projected onto a plane in front of all three
+fn axes(c: vec3f) -> mat3x3f {
+  let l = normalize(vec3f(u.light * 3.0 / 2.6, -3.0) - c);
+  let x = normalize(vec3f(l.z, 0.0, -l.x));
+  return mat3x3f(x, cross(l, x), l);
+}
+// the bounds: twelve triangles around the box or the cylinder, or a square around the sphere as the camera sees it
+@vertex fn vs(@builtin(vertex_index) i: u32, @builtin(instance_index) k: u32) -> V {
+  let c = u.objects[k].xyz;
+  let scale = u.objects[k].w;
+  let edge = 2.0 * length(c) / (u.size.y * 2.6); // about a pixel more, for the pixels that are only partly covered
+  let corner = array(vec2f(-1.0, -1.0), vec2f(1.0, -1.0), vec2f(-1.0, 1.0), vec2f(-1.0, 1.0), vec2f(1.0, -1.0), vec2f(1.0, 1.0))[i % 6u];
+  var at: vec3f;
+  if (k == 0u) {
+    let e = 1.0 - scale * scale / dot(c, c); // the outline is a circle, a little in front of the center and a little smaller
+    let z = -normalize(c);
+    let x = normalize(vec3f(z.z, 0.0, -z.x));
+    at = c * e + select(0.0, scale * sqrt(e) + edge, i < 6u) * (x * corner.x + cross(z, x) * corner.y);
+  } else {
+    let a = i / 6u % 3u;
+    let side = select(-1.0, 1.0, i < 18u);
+    var v: vec3f;
+    v[a] = side;
+    v[(a + 1u) % 3u] = side * corner.x;
+    v[(a + 2u) % 3u] = corner.y;
+    at = c + scale * axes(c) * (v * (select(vec3f(0.6, 0.6, 1.0), vec3f(0.75), k == 1u) + edge / scale));
+  }
+  return V(vec4f(at.x * 2.6 * u.size.y / u.size.x, at.y * 2.6, -0.5 * at.z, -at.z), at, k);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// the average color of the rings from s - w / 2 to s + w / 2, with a red line at a
+fn paint(color: f32, s: f32, w: f32, a: f32) -> vec3f {
+  let low = s - w / 2.0;
+  let high = s + w / 2.0;
+  let red = max(min(high, a + 0.08) - max(low, a - 0.08), 0.0) / w;
+  return mix(vec3f(color * (1.0 - 0.25 * (odd(high) - odd(low)) / w)), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+// the angles from the ray to the edges between planes a and b, positive on the side where the box is. an edge and the camera span
+// a plane, so each of these is exact. a and b are the planes' positions along their own axes, where the ray is ra and rb
+fn edges(a: vec3f, b: vec3f, ra: vec3f, rb: vec3f, s: vec3f) -> vec3f { return (b * ra - a * rb) * s / sqrt(a * a + b * b); }
+// how much of the pixel is between two opposite edges, which are this many pixels away
+fn strip(a: vec3f, b: vec3f) -> vec3f {
+  return max(clamp(0.5 + a, vec3f(0.0), vec3f(1.0)) + clamp(0.5 + b, vec3f(0.0), vec3f(1.0)) - 1.0, vec3f(0.0));
+}
+// the color of the face across the given axis, which the ray reaches at distance d
+fn face(axis: vec3f, d: f32, c: vec3f, r: vec3f, b: f32, angle: f32) -> vec3f {
+  let n = -sign(c) * axis; // n.z is n . l, as the box faces l
+  // the sides are at right angles to l, so a little light from the camera tells them apart
+  let color = 0.15 + 0.35 * dot(n, -r) + 0.4 * max(n.z, 0.0);
+  // rings: the rounded distance, along the surface, to the middle of the face that faces the pointer, odd ones darker.
+  // on a side, it is the straight line after folding that side flat.
+  // the red line is where the distance is 8 before rounding, around the four sides
+  let p = d * r - c;
+  let across = p * (1.0 - axis) * vec3f(1.0, 1.0, 0.0);
+  let way = select(across + vec3f(0.0, 0.0, p.z - 2.0 * b), across, axis.z == 1.0);
+  return paint(color, length(way) / 0.2, spread(normalize(way) / 0.2, n, r, d * angle, 1e-3), 8.0);
+}
+// how much of the pixel is inside the circle of radius a around the axis, at the point o on a flat end, and which way its edge faces
+struct Disc { cover: f32, out: vec3f };
+fn disc(o: vec3f, a: f32, r: vec3f, pixel: f32) -> Disc {
+  let m = length(o.xy);
+  let slope = vec3f(o.xy / m, 0.0) - vec3f(0.0, 0.0, dot(o.xy / m, r.xy) / (sign(r.z) * max(abs(r.z), 1e-4)));
+  return Disc(clamp(0.5 + (a - m) / max(pixel * length(slope), 1e-6), 0.0, 1.0), normalize(slope));
+}
+// how much of the pixel is inside both. it depends on whether their edges face the same way, across each other, or opposite ways
+fn both(a: Disc, b: Disc) -> f32 {
+  let way = dot(a.out, b.out);
+  return mix(a.cover * b.cover, select(max(a.cover + b.cover - 1.0, 0.0), min(a.cover, b.cover), way > 0.0), abs(way));
+}
+// each of these returns the color, how much of the pixel the object covers, the distance, the normal and how steep the view gets
+fn sphere(c: vec3f, r: vec3f, angle: f32) -> Hit {
+  let b = dot(c, r);
+  let h = b * b - dot(c, c) + 1.0;
+  // if h < 0, the two distances are complex. the real part, b, is where the ray comes closest to the sphere,
+  // and the imaginary part, sqrt(-h), gives the gap between them
+  let pixel = b * angle;
+  let close = sqrt(max(1.0 - h, 0.0));
+  let cover = clamp(0.5 - (close - 1.0) / pixel, 0.0, 1.0);
+  // at the outline, the middle of that part is what shows
+  let inner = min(close, 1.0 - 0.5 * cover * pixel);
+  let d = b - sqrt(1.0 - inner * inner);
+  let n = normalize(d * r - c);
+  let rings = 16.0 / 3.14159265;
+  let slope = vec3f(n.xy * n.z, n.z * n.z - 1.0) / max(length(n.xy), 1e-4) * rings;
+  let lit = 0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(n.z, 0.0);
+  return Hit(paint(lit, atan2(length(n.xy), n.z) * rings, spread(slope, n, r, pixel, sqrt(pixel)), 8.0), cover, d, n, sqrt(pixel));
+}
+fn box(c: vec3f, r: vec3f, angle: f32) -> Hit {
+  let b = vec3f(0.75);
+  // the planes on the camera's side and the ones behind them. the camera sees a side only if it is beyond that side's plane
+  let s = select(vec3f(-1.0), vec3f(1.0), c >= vec3f(0.0));
+  let near = c - s * b;
+  let far = c + s * b;
+  let seen = s * near > vec3f(0.0);
+  // the ray hits a side if it passes inside all four of its edges. there is no square root, so no complex distance:
+  // instead, the angles to the edges tell how much of the pixel the box covers, and how much of it each side does
+  let first = edges(near, far.yzx, r, r.yzx, s * s.yzx) / angle;
+  let second = edges(near.yzx, far, r.yzx, r, s * s.yzx) / angle;
+  let between = edges(near.yzx, near, r.yzx, r, s * s.yzx) / angle;
+  let none = vec3f(1e9);
+  // the outline is where a side that the camera sees meets one that it does not
+  var out = min(select(none, first, seen), select(none, second, seen.yzx));
+  out = min(out, min(select(none, between, seen & !seen.yzx), select(none, -between, seen.yzx & !seen)));
+  let cover = clamp(0.5 + min(out.x, min(out.y, out.z)), 0.0, 1.0);
+  if (cover == 0.0) { return Hit(vec3f(0.0), 0.0, 0.0, r, 1.0); }
+  // a side can be thinner than the pixel, so it takes both of its edges to tell its share
+  let share = select(vec3f(0.0), strip(between, first) * strip(-between.zxy, second.zxy), seen);
+  // where the ray reaches each side, no further than the box goes
+  let middle = length(c);
+  let d = clamp(s * near / max(s * r, vec3f(1e-6)), vec3f(middle - 1.3), vec3f(middle + 1.3));
+  var color = vec3f(0.0);
+  if (share.x > 0.0) { color += share.x * face(vec3f(1.0, 0.0, 0.0), d.x, c, r, b.z, angle); }
+  if (share.y > 0.0) { color += share.y * face(vec3f(0.0, 1.0, 0.0), d.y, c, r, b.z, angle); }
+  if (share.z > 0.0) { color += share.z * face(vec3f(0.0, 0.0, 1.0), d.z, c, r, b.z, angle); }
+  let axis = select(select(vec3f(0.0, 0.0, 1.0), vec3f(0.0, 1.0, 0.0), share.y > share.z), vec3f(1.0, 0.0, 0.0), share.x > max(share.y, share.z));
+  return Hit(color / max(share.x + share.y + share.z, 1e-6), cover, dot(d, axis), -s * axis, middle * angle);
+}
+fn cylinder(c: vec3f, r: vec3f, angle: f32) -> Hit {
+  let R = 0.6;
+  let h = 1.0;
+  let m = dot(c.xy, r.xy);
+  let k = dot(r.xy, r.xy);
+  let g = m * m - k * (dot(c.xy, c.xy) - R * R);
+  // if g < 0, the two distances to the round side are complex. the real part is where the ray comes closest to it,
+  // and the imaginary part gives the gap between them
+  let middle = m / k;
+  let root = sqrt(max(g, 0.0)) / k;
+  let ends = vec2f(c.z / r.z - h / abs(r.z), c.z / r.z + h / abs(r.z));
+  let gap = (sqrt(max(R * R - g / k, 0.0)) - R) / (max(middle, 1e-3) * angle);
+  // how much of the pixel is inside the circle around each end
+  let a = ends.x * r - c;
+  let b = ends.y * r - c;
+  let front = vec3f(0.0, 0.0, -sign(r.z));
+  let near = disc(a, R, r, clamp(ends.x, 0.0, 6.0) * angle);
+  let far = disc(b, R, r, clamp(ends.y, 0.0, 6.0) * angle);
+  // the outline is the round side's where the ray comes closest to the axis between the ends, and the ends' elsewhere
+  let cover = select(near.cover + far.cover - both(near, far), clamp(0.5 - gap, 0.0, 1.0), ends.x < middle && middle < ends.y);
+  if (cover == 0.0) { return Hit(vec3f(0.0), 0.0, 0.0, r, 1.0); }
+  let light = vec3f(0.0, 0.0, 0.4); // the cylinder faces the light, which is at right angles to the side,
+  // so a little light from the camera shows that it is round. it is what the near end leaves of the outline
+  let side = clamp(1.0 - near.cover / cover, 0.0, 1.0);
+  // rings: the rounded distance, along the surface, to the middle of the end that faces the pointer, odd ones darker.
+  // the red line is the equator, where that distance is R + h, or 8 before rounding
+  var color = vec3f(0.0);
+  if (side > 0.0) {
+    let d = clamp(middle - root, ends.x, ends.y);
+    let p = d * r - c;
+    let n = vec3f(normalize(p.xy), 0.0);
+    color += side * paint(0.15 + 0.35 * max(dot(n, -r), 0.0), (R + h - p.z) / 0.2, spread(vec3f(0.0, 0.0, 5.0), n, r, d * angle, sqrt(d * angle * k)), 8.0);
+  }
+  if (side < 1.0) {
+    let lit = 0.15 + 0.35 * dot(front, -r) + max(dot(front, light), 0.0);
+    color += (1.0 - side) * paint(lit, length(a.xy) / 0.2, spread(vec3f(normalize(a.xy) * 5.0, 0.0), front, r, ends.x * angle, 1e-3), 8.0);
+  }
+  let d = clamp(middle - root, ends.x, ends.y);
+  if (side > 0.5) { return Hit(color, cover, d, vec3f(normalize((d * r - c).xy), 0.0), sqrt(d * angle * k)); }
+  return Hit(color, cover, ends.x, front, 1e-3);
+}
+// object k along the ray v, if the ray comes near it
+fn solve(k: u32, v: vec3f, angle: f32) -> Hit {
+  let o = u.objects[k];
+  let Q = axes(o.xyz);
+  let c = o.xyz / o.w * Q; // turn and scale the ray and the center instead of the object
+  var r = v * Q;
+  r = select(r, vec3f(1e-4), abs(r) < vec3f(1e-4));
+  var hit: Hit;
+  if (k == 0u) { hit = sphere(c, r, angle); } else if (k == 1u) { hit = box(c, r, angle); } else { hit = cylinder(c, r, angle); }
+  return Hit(hit.color, hit.cover, hit.d * o.w, Q * hit.n, hit.least);
+}
+// how much of the pixel object k hides from the one that was hit. they swap places where their distances
+// are equal, and the normals tell how fast those drift apart across the pixel
+fn hidden(k: u32, hit: Hit, r: vec3f, angle: f32) -> f32 {
+  let o = u.objects[k].xyz;
+  if (length(cross(o, r)) > u.objects[k].w * 1.4) { return 0.0; } // the ray does not come near it
+  let other = solve(k, r, angle);
+  let drift = cross(r, other.d * other.n / min(dot(other.n, r), -other.least) - hit.d * hit.n / min(dot(hit.n, r), -hit.least));
+  return other.cover * clamp(0.5 + (hit.d - other.d) / max(length(drift) * angle, 1e-6), 0.0, 1.0);
+}
+// runs only for the objects whose bounds cover this pixel. each adds its own share, so they can be drawn in any order
+@fragment fn fs(v: V) -> @location(0) vec4f {
+  let r = normalize(v.at);
+  let angle = 2.0 * -r.z / (u.size.y * 2.6); // the width of a pixel at distance 1
+  let hit = solve(v.k, r, angle);
+  if (hit.cover == 0.0) { discard; }
+  // where the bounds overlap, the nearest object wins
+  let share = hit.cover * (1.0 - hidden((v.k + 1u) % 3u, hit, r, angle)) * (1.0 - hidden((v.k + 2u) % 3u, hit, r, angle));
+  return vec4f((1.0 - hit.color) * share, 0.0); // the blending takes this away from the white background
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const buffer = device.createBuffer({ size: 64, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const subtract = { operation: 'reverse-subtract', srcFactor: 'one', dstFactor: 'one' };
+    const pipeline = device.createRenderPipeline({
+      layout: 'auto', vertex: { module }, primitive: { cullMode: 'back' }, fragment: { module, targets: [{ format, blend: { color: subtract, alpha: subtract } }] }
+    });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light, ...objects.flat()]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({
+        colorAttachments: [{ view: context.getCurrentTexture().createView(), clearValue: [1, 1, 1, 1], loadOp: 'clear', storeOp: 'store' }]
+      });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(36, 3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formulas and the minimum, one pixel at a time
+    const context = canvas.getContext('2d'), { sqrt, abs, hypot, max, min, sign } = Math;
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = v => { const m = hypot(...v); return v.map(a => a / m); };
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const slabs = (c, r, b) => { const near = c.map((v, i) => v / r[i] - b[i] / abs(r[i])); return [near, max(...near) <= min(...c.map((v, i) => v / r[i] + b[i] / abs(r[i])))]; };
+    // each returns the distance, the normal and the distance along the surface, or nothing on a miss
+    const solve = [(c, r) => {
+      const b = dot(c, r), h = b * b - dot(c, c) + 1;
+      if (h < 0) return [];
+      const d = b - sqrt(h), n = r.map((v, i) => d * v - c[i]);
+      return [d, n, Math.atan2(hypot(n[0], n[1]), n[2]) * 3.2 / Math.PI];
+    }, (c, r) => {
+      const [near, hit] = slabs(c, r, [0.75, 0.75, 0.75]);
+      if (!hit) return [];
+      const d = max(...near), p = r.map((v, i) => d * v - c[i]);
+      return [d, near.map((v, i) => v === d ? -sign(r[i]) : 0), near[2] === d ? hypot(p[0], p[1]) : hypot(min(abs(p[0]), abs(p[1])), 1.5 - p[2])];
+    }, (c, r) => {
+      const [near, hit] = slabs(c, r, [0.6, 0.6, 1]), m = c[0] * r[0] + c[1] * r[1], k = r[0] * r[0] + r[1] * r[1], g = m * m - k * (c[0] * c[0] + c[1] * c[1] - 0.36);
+      const side = (m - sqrt(g)) / k, d = max(side, near[2]);
+      if (!hit || !(g >= 0) || d > min((m + sqrt(g)) / k, c[2] / r[2] + 1 / abs(r[2]))) return [];
+      const p = r.map((v, i) => d * v - c[i]);
+      return side > near[2] ? [d, [p[0] / 0.6, p[1] / 0.6, 0], 1.6 - p[2]] : [d, [0, 0, -sign(r[2])], hypot(p[0], p[1])];
+    }];
+    draw = () => {
+      const w = canvas.width, H = canvas.height, image = context.createImageData(w, H);
+      const scene = objects.map(o => {
+        const l = unit([light[0] * 3 / 2.6 - o[0], light[1] * 3 / 2.6 - o[1], -3 - o[2]]), x = unit([l[2], 0, -l[0]]), Q = [x, cross(l, x), l];
+        return { Q, c: Q.map(a => dot(a, o) / o[3]), scale: o[3] };
+      });
+      for (let y = 0, i = 0; y < H; y++) for (let X = 0; X < w; X++, i += 4) {
+        const ray = unit([(2 * X + 1 - w) / H, (H - 2 * y - 1) / H, -2.6]);
+        let best = Infinity, color = [255, 255, 255, 255];
+        scene.forEach((o, k) => {
+          const r = o.Q.map(a => dot(a, ray) || 1e-9);
+          let [d, n, s] = solve[k](o.c, r);
+          if (!(d * o.scale < best)) return;
+          best = d * o.scale; s /= 0.2;
+          const v = 255 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, n[2])) * (Math.round(s) % 2 ? 0.75 : 1);
+          color = abs(s - 8) < 0.08 ? [226, 45, 48, 255] : [v, v, v, 255];
+        });
+        image.data.set(color, i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(1); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h2 id="22-blends">2.2. Blends</h2>
+<p>Every pair of unique primitives has its own blend formula - as opposed to SDFs where ray-marching elides the complexity of implementation.</p>
+<h3 id="221-sphere-to-sphere-blending">2.2.1. Sphere-to-Sphere Blending</h3>
+<div>
+$$
+\begin{array}{l|l}
+& \min(f_1, f_2) - \dfrac{\max(w - \lvert f_1 - f_2 \rvert,\ 0)^2}{4w} = 0, \quad f_i = \lVert d\,r - c_i \rVert^2 - R_i^2 \\[10pt]
+\hline
+\text{Distance} & d = \min(d_1,\ d_2,\ d_{12}) \\[6pt]
+& d_{12} = \dfrac{C}{B + \sqrt{B^2 - A C}} \quad \text{if} \quad \lvert f_1 - f_2 \rvert \le w \\[12pt]
+& A = 1 - \dfrac{p^2}{w}, \quad B = \dfrac{(c_1 + c_2) \cdot r}{2} - \dfrac{p\,q}{2w}, \quad C = \dfrac{g_1 + g_2}{2} - \dfrac{q^2}{4w} - \dfrac{w}{4} \\[10pt]
+& p = (c_1 - c_2) \cdot r, \quad q = g_1 - g_2, \quad g_i = c_i \cdot c_i - R_i^2 \\[6pt]
+\hline
+\text{Normal} & n = \dfrac{d\,r - c_t}{\lVert d\,r - c_t \rVert}, \quad c_t = (1 - t)\,c_1 + t\,c_2 \\[10pt]
+& t = \operatorname{clamp} \left( \dfrac{1}{2} + \dfrac{f_1 - f_2}{2w} \right)
+\end{array}
+$$
+</div>
+<div class="blend-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray sphere, and a smaller one that follows the pointer. When they are close, a smooth neck joins them, with a thin red line around it." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.8355, -0.2047]; // where the second sphere is while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// the distance along the surface from the far end of a sphere to a distance x past its center, towards the other sphere.
+// the blend starts at a, and its outline is measured in eight straight pieces
+fn along(x: f32, a: f32, R: f32, k: f32) -> f32 {
+  var s = R * acos(clamp(-min(x, a) / R, -1.0, 1.0));
+  var last = sqrt(max(R * R - a * a, 0.0));
+  if (x > a) {
+    for (var i = 1; i <= 8; i++) {
+      let y = mix(a, x, f32(i) / 8.0);
+      let next = sqrt(max(R * R - y * y + k * (y - a) * (y - a), 0.0));
+      s += length(vec2f((x - a) / 8.0, next - last));
+      last = next;
+    }
+  }
+  return s;
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+const R = vec2f(0.75, 0.5);
+const w = 0.8; // the width of the blend
+// the color of the surface at the point p on the ray r
+fn surface(p: vec3f, r: vec3f, c1: vec3f, c2: vec3f, pixel: f32) -> vec3f {
+  let D = length(c2 - c1);
+  let axis = (c2 - c1) / D; // which also points to the light
+  let apart = dot(p - c1, p - c1) - R.x * R.x - dot(p - c2, p - c2) + R.y * R.y;
+  let n = normalize(p - mix(c1, c2, clamp(0.5 + apart / (2.0 * w), 0.0, 1.0)));
+  let color = 0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(dot(n, axis), 0.0);
+  let x = dot(p - c1, axis);
+  let middle = (D + (R.x * R.x - R.y * R.y) / D) / 2.0;
+  let a = w / (2.0 * D); // the blend ends this far from the middle
+  // rings: the rounded distance along the surface to the far end of the nearer sphere, odd ones darker
+  let k = D * D / w;
+  let s = select(along(D - x, D - middle - a, R.y, k), along(x, middle - a, R.x, k), x < middle) / 0.15;
+  let slope = axis - n * dot(n, axis);
+  let wide = spread(slope / max(length(slope), 1e-4) / 0.15, n, r, pixel, sqrt(pixel));
+  let gray = color * (1.0 - 0.25 * (odd(s + wide / 2.0) - odd(s - wide / 2.0)) / wide);
+  // the red line is where the two spheres weigh the same
+  let red = within(x, spread(axis, n, r, pixel, sqrt(pixel)), middle - 0.012, middle + 0.012);
+  return mix(vec3f(gray), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+// whether the first sphere, the second one and the blend apply at these distances
+fn counts(d: vec3f, p: f32, q: f32) -> vec3<bool> {
+  let apart = q - 2.0 * d * p;
+  return vec3<bool>(apart.x <= -w, apart.y >= w, abs(apart.z) <= w);
+}
+fn shade(at: vec2f) -> vec3f {
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let r = normalize(v);
+  let angle = 2.0 / (u.size.y * length(v)); // the width of a pixel at distance 1
+  let z = 4.0;
+  // the second sphere is centered on the pointer, projected onto the plane in front of the first
+  let c1 = vec3f(0.0, 0.0, -z);
+  let c2 = vec3f(u.light * (z - R.x) / 2.6, R.x - z);
+  let b = vec2f(dot(c1, r), dot(c2, r));
+  let g = vec2f(dot(c1, c1), dot(c2, c2)) - R * R;
+  // the two spheres, and the blend: one more quadratic, which counts where the two spheres' equations differ by less than w
+  let p = b.x - b.y;
+  let q = g.x - g.y;
+  let A = 1.0 - p * p / w;
+  let B = (b.x + b.y) / 2.0 - p * q / (2.0 * w);
+  let C = (g.x + g.y) / 2.0 - q * q / (4.0 * w) - w / 4.0;
+  let H = vec3f(b * b - g, B * B - A * C);
+  let root = sqrt(max(H, vec3f(0.0)));
+  // where the ray enters each of the three, and the real part of its two distances: where the ray is deepest inside it,
+  // or comes closest to it. each counts only where its own equation does
+  let enter = vec3f(b - root.xy, C / (B + root.z));
+  let deep = vec3f(b, B / A);
+  let enters = counts(enter, p, q) & (H >= vec3f(0.0));
+  let holds = counts(deep, p, q) & vec3<bool>(true, true, A > 0.0) & (deep > vec3f(0.0));
+  // what the equation is there tells how much of the pixel is covered, divided by its slope and the width of a pixel
+  var parts = array(vec2f(1e9, 0.0), vec2f(1e9, 0.0), vec2f(1e9, 0.0)); // a distance and a cover each
+  for (var i = 0; i < 3; i++) {
+    if (!holds[i]) { continue; }
+    let x = deep[i];
+    let f = x * x - 2.0 * x * b + g;
+    let t = clamp(0.5 + (f.x - f.y) / (2.0 * w), 0.0, 1.0);
+    let blend = max(w - abs(f.x - f.y), 0.0);
+    let value = min(f.x, f.y) - blend * blend / (4.0 * w);
+    let cover = clamp(0.5 - value / (2.0 * length(x * r - mix(c1, c2, t)) * x * angle), 0.0, 1.0);
+    // the surface is at the last way in before that, if there is one
+    let before = select(vec3f(-1.0), enter, enters & (enter <= vec3f(x)));
+    let d = max(before.x, max(before.y, before.z));
+    parts[i] = vec2f(select(x, d, value < 0.0 && d > 0.0), cover);
+  }
+  // nearest first: where one part covers only some of the pixel, the next one or the background shows behind it
+  if (parts[0].x > parts[1].x) { let other = parts[0]; parts[0] = parts[1]; parts[1] = other; }
+  if (parts[1].x > parts[2].x) { let other = parts[1]; parts[1] = parts[2]; parts[2] = other; }
+  if (parts[0].x > parts[1].x) { let other = parts[0]; parts[0] = parts[1]; parts[1] = other; }
+  var color = vec3f(0.0);
+  var left = 1.0;
+  for (var i = 0; i < 3; i++) {
+    let part = parts[i];
+    if (left * part.y > 0.0) {
+      color += left * part.y * surface(part.x * r, r, c1, c2, part.x * angle);
+      left *= 1.0 - part.y;
+    }
+  }
+  return color + left;
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const W = canvas.width, S = canvas.height, image = context.createImageData(W, S), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const { sqrt, abs, acos, hypot, max, min } = Math, unit = v => { const m = hypot(...v); return v.map(a => a / m); }, R1 = 0.75, R2 = 0.5, w = 0.8;
+      const c1 = [0, 0, -4], c2 = [...light.map(v => v * (4 - R1) / 2.6), R1 - 4], g1 = dot(c1, c1) - R1 * R1, g2 = dot(c2, c2) - R2 * R2;
+      const q = g1 - g2, C = (g1 + g2) / 2 - q * q / (4 * w) - w / 4, between = c2.map((v, i) => v - c1[i]), D = hypot(...between), axis = unit(between);
+      const middle = (D + (R1 * R1 - R2 * R2) / D) / 2, a = w / (2 * D), k = D * D / w;
+      const along = (x, a, R) => {
+        let s = R * acos(max(-1, min(1, -min(x, a) / R))), last = sqrt(max(R * R - a * a, 0));
+        for (let i = 1; x > a && i <= 8; i++) { const y = a + (x - a) * i / 8, next = sqrt(max(R * R - y * y + k * (y - a) ** 2, 0)); s += hypot((x - a) / 8, next - last); last = next; }
+        return s;
+      };
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const r = unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6]), b1 = dot(c1, r), b2 = dot(c2, r), p = b1 - b2;
+        const A = 1 - p * p / w, B = (b1 + b2) / 2 - p * q / (2 * w), e = C / (B + sqrt(B * B - A * C));
+        const d = min(...[b1 - sqrt(b1 * b1 - g1), b2 - sqrt(b2 * b2 - g2), abs(q - 2 * e * p) <= w ? e : NaN].filter(v => v > 0));
+        if (d === Infinity) { image.data.set([255, 255, 255, 255], i); continue; }
+        const t = min(1, max(0, 0.5 + (q - 2 * d * p) / (2 * w))), n = unit(r.map((v, j) => d * v - (1 - t) * c1[j] - t * c2[j]));
+        const x = dot(r.map((v, j) => d * v - c1[j]), axis), s = (x < middle ? along(x, middle - a, R1) : along(D - x, D - middle - a, R2)) / 0.15;
+        const v = 255 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, dot(n, axis))) * (Math.round(s) % 2 ? 0.75 : 1);
+        image.data.set(abs(x - middle) < 0.012 ? [226, 45, 48, 255] : [v, v, v, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h3 id="222-sphere-to-box-blending">2.2.2. Sphere-to-Box Blending</h3>
+<div>
+$$
+\begin{array}{l|l}
+& \min(f_1, f_2) - \dfrac{\max(w - \lvert f_1 - f_2 \rvert,\ 0)^2}{4w} = 0 \\[10pt]
+& f_1 = \lVert d\,r - c_1 \rVert^2 - R^2, \quad f_2 = \max f_\nu, \quad f_\nu = 2R \left( \nu \cdot (d\,r - c_2) - b_\nu \right) \\[6pt]
+\hline
+\text{Distance} & d = \min(d_1,\ d_2,\ d_\nu), \quad \nu = \pm e_i \\[6pt]
+& d_\nu = o + \dfrac{s\sqrt{2z} \pm \sqrt{\dfrac{8s\,w\,m}{\sqrt{2z}} - 2z - 4e}}{2} \quad \text{if} \quad f_\nu = f_2, \quad \lvert f_1 - f_2 \rvert \le w \\[16pt]
+& z^3 + 2e\,z^2 + 4w\,q\,z - 2w^2 m^2 = 0 \\[6pt]
+& z = -\dfrac{2e}{3} + \begin{cases} \sqrt[3]{-\dfrac{Q}{2} + \sqrt{\Delta}} + \sqrt[3]{-\dfrac{Q}{2} - \sqrt{\Delta}} & \Delta \ge 0 \\[10pt] 2 \sqrt{-\dfrac{P}{3}}\, \cos \left( \dfrac{1}{3} \arccos \left( \dfrac{3Q}{2P} \sqrt{-\dfrac{3}{P}} \right) \right) & \Delta < 0 \end{cases} \\[10pt]
+& P = 4w\,q - \dfrac{4e^2}{3}, \quad Q = \dfrac{16e^3}{27} - \dfrac{8e\,w\,q}{3} - 2w^2 m^2, \quad \Delta = \dfrac{Q^2}{4} + \dfrac{P^3}{27} \\[10pt]
+& m = 2R\,\nu \cdot r, \quad o = (c_1 + R\,\nu) \cdot r, \quad s = \pm 1 \\[6pt]
+& q = f_\nu(o), \quad e = f_1(o) - f_\nu(o) - w \\[6pt]
+\hline
+\text{Normal} & n = \dfrac{(1 - t)(d\,r - c_1) + t\,R\,\nu}{\lVert (1 - t)(d\,r - c_1) + t\,R\,\nu \rVert}, \quad \nu = \operatorname{argmax} f_\nu \\[12pt]
+& t = \operatorname{clamp} \left( \dfrac{1}{2} + \dfrac{f_1 - f_2}{2w} \right)
+\end{array}
+$$
+</div>
+<div class="box-blend-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray cube, and a sphere that follows the pointer. When they are close, a smooth neck joins them, with a thin red line around it." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.8355, -0.2047]; // where the sphere is while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+const R = 0.5;
+const b = 0.6;
+const w = 0.7; // the width of the blend
+// the blend with the face of the box whose normal is v: the roots of a quartic where the ray enters it
+fn neck(r: vec3f, c1: vec3f, c2: vec3f, v: vec3f) -> vec4f {
+  let m = 2.0 * R * dot(v, r);
+  let o = dot(c1 + R * v, r);
+  let q = 2.0 * R * (dot(v, o * r - c2) - b);
+  let e = dot(o * r - c1, o * r - c1) - R * R - q - w;
+  // the quartic in y = d - o: (y^2 + e)^2 = 4w(q + my). it splits into two quadratics at a root of z^3 + 2ez^2 + 4wqz - 2(wm)^2 = 0
+  let P = 4.0 * w * q - 4.0 * e * e / 3.0;
+  let Q = 16.0 * e * e * e / 27.0 - 8.0 * e * w * q / 3.0 - 2.0 * w * w * m * m;
+  let D = Q * Q / 4.0 + P * P * P / 27.0;
+  var z = -2.0 * e / 3.0;
+  if (D >= 0.0) {
+    let g = -select(-1.0, 1.0, Q > 0.0) * pow(abs(Q) / 2.0 + sqrt(D) + 1e-20, 1.0 / 3.0);
+    z += g - P / (3.0 * g);
+  } else {
+    z += 2.0 * sqrt(-P / 3.0) * cos(acos(clamp(1.5 * Q / P * sqrt(-3.0 / P), -1.0, 1.0)) / 3.0);
+  }
+  z = max(z, 0.0);
+  // the same as 8wm / sqrt(2z), but it stays accurate when m is small
+  let k = 4.0 * sqrt(max(z * z + 2.0 * e * z + 4.0 * w * q, 0.0)) * select(1.0, -1.0, m < 0.0);
+  var roots = vec4f(1e9);
+  for (var i = 0; i < 4; i++) {
+    let s = f32(i & 1) * 2.0 - 1.0;
+    let H = s * k - 2.0 * z - 4.0 * e;
+    if (H < 0.0) { continue; }
+    let d = o + 0.5 * (s * sqrt(2.0 * z) + (f32(i >> 1u) * 2.0 - 1.0) * sqrt(H));
+    let p = abs(d * r - c2);
+    let top = max(p.x, max(p.y, p.z));
+    let apart = dot(d * r - c1, d * r - c1) - R * R - 2.0 * R * (top - b);
+    let n = mix(d * r - c1, R * v, clamp(0.5 + apart / (2.0 * w), 0.0, 1.0));
+    // it counts if this is the face that the box takes here, and the two shapes are close enough to blend
+    if (d > 0.0 && dot(v, d * r - c2) >= top - 0.01 && abs(apart) <= w * 1.0001 && dot(n, r) <= 0.0) { roots[i] = d; }
+  }
+  return roots;
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+// a place where the ray is deepest inside the shape, or comes closest to it
+struct Part { at: f32, cover: f32, inside: bool, enter: f32 };
+// how much of the pixel each of a box's three faces takes, at the point o from its center
+fn shares(o: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> vec3f {
+  let p = abs(o);
+  var s = vec3f(0.0);
+  for (var i = 0; i < 3; i++) {
+    let j = (i + 1) % 3;
+    let k = (i + 2) % 3;
+    let m = select(k, j, p[j] > p[k]);
+    var g = vec3f(0.0);
+    g[i] = sign(o[i]);
+    g[m] = -sign(o[m]);
+    s[i] = clamp(0.5 + (p[i] - p[m]) / spread(g, n, r, pixel, least), 0.0, 1.0);
+  }
+  return s;
+}
+fn top(o: vec3f) -> vec3f {
+  let p = abs(o);
+  let m = max(p.x, max(p.y, p.z));
+  if (p.x == m) { return vec3f(sign(o.x), 0.0, 0.0); }
+  if (p.y == m) { return vec3f(0.0, sign(o.y), 0.0); }
+  return vec3f(0.0, 0.0, sign(o.z));
+}
+// how far apart the two shapes' equations are at a point
+fn apartness(o: vec3f, p: vec3f) -> f32 {
+  return dot(o, o) - R * R - 2.0 * R * (max(abs(p.x), max(abs(p.y), abs(p.z))) - b);
+}
+fn surface(d: f32, r: vec3f, c1: vec3f, c2: vec3f, pixel: f32) -> vec3f {
+  let p = d * r - c2;
+  let o = d * r - c1;
+  // on an edge, this is the face that the ray sees, not the one that faces away
+  let v = top(p - 1e-4 * r);
+  let apart = apartness(o, p);
+  let t = clamp(0.5 + apart / (2.0 * w), 0.0, 1.0);
+  let n = normalize((1.0 - t) * o + t * R * v);
+  let l = normalize(c1 - c2);
+  let least = select(1e-3, sqrt(pixel), apart < w);
+  // the average color of the faces in the pixel, without the ones that face away
+  let share = shares(p, n, r, pixel, least);
+  var sum = vec2f(0.0);
+  for (var i = 0; i < 3; i++) {
+    if (share[i] <= 0.0) { continue; }
+    var f = vec3f(0.0);
+    f[i] = sign(p[i]);
+    let m = normalize((1.0 - t) * o + t * R * f);
+    if (dot(m, r) < 0.0) { sum += share[i] * vec2f(0.15 - 0.35 * dot(m, r) + 0.4 * max(dot(m, l), 0.0), 1.0); }
+  }
+  let color = select(0.15 + 0.35 * abs(dot(n, r)) + 0.4 * max(dot(n, l), 0.0), sum.x / max(sum.y, 1e-6), sum.y > 1e-3);
+  // rings: the rounded distance to the center of the sphere, and on the sphere itself, along its surface to its far end
+  let q = length(o);
+  let along = l - o * dot(o, l) / (q * q);
+  let s = select(q, q - R + R * acos(clamp(dot(o, l) / q, -1.0, 1.0)), apart < 0.0) / 0.15;
+  let slope = select(o / q, o / q - along / max(length(along), 1e-4) * R / q, apart < 0.0) / 0.15;
+  let wide = spread(slope, n, r, pixel, least);
+  let gray = color * (1.0 - 0.25 * (odd(s + wide / 2.0) - odd(s - wide / 2.0)) / wide);
+  // the red line is where the two shapes weigh the same
+  let g = 2.0 * (o - R * v);
+  let half = 0.012 * length(g - n * dot(n, g));
+  let red = within(apart, spread(g, n, r, pixel, least), -half, half);
+  return mix(vec3f(gray), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+fn shade(at: vec2f) -> vec3f {
+  let z = 4.0;
+  let front = z - 0.97;
+  // turn everything into the axes of the box, which stays still
+  let face = normalize(vec3f(0.5, 0.45, 1));
+  let side = normalize(vec3f(face.z, 0.0, -face.x));
+  let Q = mat3x3f(side, cross(face, side), face);
+  let ray = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let angle = 2.0 / (u.size.y * length(ray)); // the width of a pixel at distance 1
+  var r = normalize(ray) * Q;
+  r = select(r, vec3f(1e-6), abs(r) < vec3f(1e-6));
+  let c2 = vec3f(0.0, 0.0, -z) * Q;
+  // the sphere is centered on the pointer, projected onto the plane that touches the box's nearest corner
+  let c1 = vec3f(u.light * front / 2.6, -front) * Q;
+  let m = dot(c1, r);
+  let h = m * m - dot(c1, c1) + R * R;
+  // where the ray is deepest inside the shape, or comes closest to it, is one of 13 places
+  var parts: array<Part, 13>;
+  var count = 0;
+  for (var i = 0; i < 13; i++) {
+    var x = m; // the closest it comes to the sphere
+    let k = i % 3;
+    let j = (k + 1) % 3;
+    let s = f32((i / 3) % 2) * 2.0 - 1.0;
+    var v = vec3f(0.0);
+    if (i < 6) { // an edge of the box: |x| = |y|, |y| = |z| or |z| = |x|
+      x = (c2[k] - s * c2[j]) / (r[k] - s * r[j]);
+    } else if (i < 12) { // the blend with a face: the middle root of a cubic, u^3 + Pu - wk = 0
+      v[k] = s;
+      let slope = 2.0 * R * dot(v, r);
+      let P = -h - 2.0 * R * (dot(v, m * r - c2) - b) - slope * slope / 4.0 - w;
+      let S = sqrt(max(-P / 3.0, 0.0));
+      let sine = -w * slope / (2.0 * S * S * S);
+      if (P >= 0.0 || abs(sine) > 1.0) { continue; }
+      x = m + slope / 2.0 + 2.0 * S * sin(asin(sine) / 3.0);
+    }
+    if (!(x > 0.0 && x < 1e3)) { continue; }
+    let o = x * r - c1;
+    let p = x * r - c2;
+    let big = max(abs(p.x), max(abs(p.y), abs(p.z)));
+    let apart = apartness(o, p);
+    let f = dot(o, o) - R * R;
+    let near = max(w - abs(apart), 0.0);
+    let value = min(f, f - apart) - near * near / (4.0 * w);
+    let t = clamp(0.5 + apart / (2.0 * w), 0.0, 1.0);
+    var g = o;
+    if (i < 6) {
+      if (abs(p[k]) < abs(p[(k + 2) % 3]) - 1e-5) { continue; }
+      var e = (1.0 - t) * o;
+      g = e;
+      e[k] += t * R * sign(p[k]);
+      g[j] += t * R * sign(p[j]);
+      let n = vec2f(dot(e, r), dot(g, r));
+      if (n.x * n.y >= 0.0) { continue; }
+      g = (e * n.y - g * n.x) / (n.y - n.x);
+    } else if (i < 12) {
+      if (dot(v, p) < big - 0.01 || abs(apart) > w * 1.0001) { continue; }
+      g = (1.0 - t) * o + t * R * v;
+    } else if (apart > -w * 0.9999) { continue; }
+    let cover = clamp(0.5 - value / (2.0 * length(g) * x * angle), 0.0, 1.0);
+    if (cover > 0.0) {
+      parts[count] = Part(x, cover, value < 0.0, 0.0);
+      count++;
+    }
+  }
+  if (count == 0) { return vec3f(1.0); }
+  // where the ray enters the shape before each of those: the sphere, the box, and the blend with each face
+  let near = c2 / r - b / abs(r);
+  let far = c2 / r + b / abs(r);
+  let enter = max(near.x, max(near.y, near.z));
+  let ends = m + vec2f(-1.0, 1.0) * sqrt(max(h + w, 0.0));
+  for (var i = 0; i < 7; i++) {
+    var x = vec4f(1e9);
+    if (i == 6) {
+      let d = m - sqrt(max(h, 0.0));
+      if (h >= 0.0 && apartness(d * r - c1, d * r - c2) <= -0.99 * w) { x.x = d; }
+      if (enter <= min(far.x, min(far.y, far.z)) && apartness(enter * r - c1, enter * r - c2) >= 0.99 * w) { x.y = enter; }
+    } else if (h + w >= 0.0) { // both shapes' equations are between 0 and w on the blend, which rules out most rays and faces
+      var v = vec3f(0.0);
+      v[i % 3] = f32(i / 3) * 2.0 - 1.0;
+      let f = 2.0 * R * (ends * dot(v, r) - dot(v, c2) - b);
+      if (max(f.x, f.y) >= 0.0 && min(f.x, f.y) <= w) { x = neck(r, c1, c2, v); }
+    }
+    for (var k = 0; k < count; k++) {
+      for (var j = 0; j < 4; j++) { if (x[j] <= parts[k].at) { parts[k].enter = max(parts[k].enter, x[j]); } }
+    }
+  }
+  for (var k = 0; k < count; k++) { if (parts[k].inside && parts[k].enter > 0.0) { parts[k].at = parts[k].enter; } }
+  // nearest first: where one part covers only some of the pixel, the next one or the background shows behind it
+  var color = vec3f(0.0);
+  var left = 1.0;
+  for (var i = 0; i < count && left > 0.002; i++) {
+    var k = 0;
+    for (var j = 1; j < count; j++) { if (parts[j].at < parts[k].at) { k = j; } }
+    let part = parts[k];
+    parts[k].at = 1e9;
+    color += left * part.cover * surface(part.at, r, c1, c2, part.at * angle);
+    left *= 1.0 - part.cover;
+  }
+  return color + left;
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const W = canvas.width, S = canvas.height, image = context.createImageData(W, S), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const { sqrt, abs, acos, cos, cbrt, hypot, max, min, sign } = Math, unit = v => { const m = hypot(...v); return v.map(a => a / m); }, R = 0.5, b = 0.6, w = 0.7;
+      const face = unit([0.5, 0.45, 1]), side = unit([face[2], 0, -face[0]]);
+      const axes = [side, [face[1] * side[2] - face[2] * side[1], face[2] * side[0] - face[0] * side[2], face[0] * side[1] - face[1] * side[0]], face];
+      const c1 = axes.map(a => dot(a, [...light.map(v => v * 3.03 / 2.6), -3.03])), c2 = axes.map(a => -4 * a[2]), g = dot(c1, c1) - R * R, l = unit(c1.map((v, i) => v - c2[i]));
+      const neck = (r, i, v) => {
+        const m = 2 * R * v * r[i], o = dot(c1, r) + R * v * r[i], q = 2 * R * (v * (o * r[i] - c2[i]) - b), f = d => d * d - 2 * d * dot(c1, r) + g, e = f(o) - q - w;
+        const P = 4 * w * q - 4 * e * e / 3, Q = 16 * e ** 3 / 27 - 8 * e * w * q / 3 - 2 * w * w * m * m, D = Q * Q / 4 + P ** 3 / 27;
+        const z = max(0, (D >= 0 ? cbrt(-Q / 2 + sqrt(D)) + cbrt(-Q / 2 - sqrt(D)) : 2 * sqrt(-P / 3) * cos(acos(max(-1, min(1, 1.5 * Q / P * sqrt(-3 / P)))) / 3)) - 2 * e / 3);
+        const k = 4 * sqrt(max(0, z * z + 2 * e * z + 4 * w * q)) * (m < 0 ? -1 : 1);
+        return min(...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([s, j]) => o + (s * sqrt(2 * z) + j * sqrt(s * k - 2 * z - 4 * e)) / 2).filter(d => {
+          const top = max(...r.map((x, j) => abs(d * x - c2[j])));
+          return d > 0 && v * (d * r[i] - c2[i]) >= top - 1e-6 && abs(f(d) - 2 * R * (top - b)) <= w * 1.0001;
+        }));
+      };
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const ray = unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6]), r = axes.map(a => dot(a, ray) || 1e-9), m = dot(c1, r), h = m * m - g;
+        const near = max(...r.map((v, j) => c2[j] / v - b / abs(v))), far = min(...r.map((v, j) => c2[j] / v + b / abs(v)));
+        let d = min(h >= 0 ? m - sqrt(h) : Infinity, near <= far ? near : Infinity);
+        if (h + w >= 0) for (let j = 0; j < 6; j++) {
+          const k = j % 3, v = j < 3 ? 1 : -1, f = [-1, 1].map(e => 2 * R * (v * ((m + e * sqrt(h + w)) * r[k] - c2[k]) - b));
+          if (max(...f) >= 0 && min(...f) <= w) d = min(d, neck(r, k, v));
+        }
+        if (d === Infinity) { image.data.set([255, 255, 255, 255], i); continue; }
+        const p = r.map((v, j) => d * v - c2[j]), top = max(...p.map(abs)), v = p.map(x => abs(x) === top ? sign(x) : 0), o = r.map((v, j) => d * v - c1[j]), q = hypot(...o);
+        const apart = q * q - R * R - 2 * R * (top - b), t = min(1, max(0, 0.5 + apart / (2 * w))), n = unit(o.map((x, j) => (1 - t) * x + t * R * v[j]));
+        const slope = o.map((x, j) => 2 * (x - R * v[j])), along = dot(n, slope), red = abs(apart) < 0.012 * hypot(...slope.map((x, j) => x - along * n[j]));
+        const s = (apart < 0 ? q - R + R * acos(max(-1, min(1, dot(o, l) / q))) : q) / 0.15;
+        const c = 255 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, dot(n, l))) * (Math.round(s) % 2 ? 0.75 : 1);
+        image.data.set(red ? [226, 45, 48, 255] : [c, c, c, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h3 id="223-box-to-box-blending">2.2.3. Box-to-Box Blending</h3>
+<div>
+$$
+\begin{array}{l|l}
+& \min(f_1, f_2) - \dfrac{\max(w - \lvert f_1 - f_2 \rvert,\ 0)^2}{4w} = 0 \\[10pt]
+& f_1 = \max f_\mu, \quad f_\mu = \mu \cdot (d\,r - c_1) - a_\mu \\[4pt]
+& f_2 = \max f_\nu, \quad f_\nu = \nu \cdot (d\,r - c_2) - b_\nu \\[6pt]
+\hline
+\text{Distance} & d = \min(d_1,\ d_2,\ d_{\mu\nu}), \quad \mu = \pm e_i, \quad \nu = \pm e'_j \\[6pt]
+& d_{\mu\nu} = \dfrac{C}{B - \sqrt{B^2 - A C}} \quad \text{if} \quad f_\mu = f_1, \quad f_\nu = f_2, \quad \lvert f_1 - f_2 \rvert \le w \\[12pt]
+& A = p^2, \quad B = w\,(\mu + \nu) \cdot r - p\,q, \quad C = q^2 - 2w \left( f_\mu(0) + f_\nu(0) \right) + w^2 \\[6pt]
+& p = (\mu - \nu) \cdot r, \quad q = f_\mu(0) - f_\nu(0) \\[6pt]
+\hline
+\text{Normal} & n = \dfrac{(1 - t)\,\mu + t\,\nu}{\lVert (1 - t)\,\mu + t\,\nu \rVert}, \quad \mu = \operatorname{argmax} f_\mu, \quad \nu = \operatorname{argmax} f_\nu \\[12pt]
+& t = \operatorname{clamp} \left( \dfrac{1}{2} + \dfrac{f_1 - f_2}{2w} \right)
+\end{array}
+$$
+</div>
+<div class="box-box-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray cube, and a smaller cube that follows the pointer. When they are close, a neck with flat and curved sides joins them, with a thin red line around it." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.8355, -0.2047]; // where the small cube is while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+const a = 0.35; // half the size of the cube that follows the pointer
+const b = 0.6;
+const w = 0.5; // the width of the blend
+struct Side { m: f32, p: f32, first: f32, last: f32 };
+// one face of a box: its equation along the ray is m * d + p, and it counts from first to last, where it is the box's largest and between 0 and w
+fn side(r: vec3f, c: vec3f, h: f32, i: i32) -> Side {
+  let v = f32(i / 3) * 2.0 - 1.0;
+  let k = i % 3;
+  let m = v * r[k];
+  let p = -v * c[k] - h;
+  let on = vec2f(-p, w - p) / m;
+  var first = min(on.x, on.y);
+  var last = max(on.x, on.y);
+  for (var j = 1; j < 3; j++) {
+    let n = (k + j) % 3;
+    for (var s = -1.0; s < 2.0; s += 2.0) { // no less than the face on the next axis, and the one opposite to it
+      let x = m - s * r[n];
+      let at = -(p + h + s * c[n]) / select(x, 1e-9, x == 0.0);
+      if (x > 0.0) { first = max(first, at); } else { last = min(last, at); }
+    }
+  }
+  return Side(m, p, max(first, 0.0), last);
+}
+fn axes(v: vec3f) -> mat3x3f {
+  let face = normalize(v);
+  let side = normalize(vec3f(face.z, 0.0, -face.x));
+  return mat3x3f(side, cross(face, side), face);
+}
+fn enter(r: vec3f, c: vec3f, h: f32) -> f32 {
+  let near = c / r - h / abs(r);
+  let far = c / r + h / abs(r);
+  let d = max(near.x, max(near.y, near.z));
+  return select(1e9, d, d <= min(far.x, min(far.y, far.z)));
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+// a place where the ray is deepest inside the shape, or comes closest to it
+struct Part { at: f32, cover: f32, inside: bool, enter: f32 };
+// how much of the pixel each of a box's three faces takes, at the point o from its center
+fn shares(o: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> vec3f {
+  let p = abs(o);
+  var s = vec3f(0.0);
+  for (var i = 0; i < 3; i++) {
+    let j = (i + 1) % 3;
+    let k = (i + 2) % 3;
+    let m = select(k, j, p[j] > p[k]);
+    var g = vec3f(0.0);
+    g[i] = sign(o[i]);
+    g[m] = -sign(o[m]);
+    s[i] = clamp(0.5 + (p[i] - p[m]) / spread(g, n, r, pixel, least), 0.0, 1.0);
+  }
+  return s;
+}
+fn top(o: vec3f) -> vec3f {
+  let p = abs(o);
+  let m = max(p.x, max(p.y, p.z));
+  if (p.x == m) { return vec3f(sign(o.x), 0.0, 0.0); }
+  if (p.y == m) { return vec3f(0.0, sign(o.y), 0.0); }
+  return vec3f(0.0, 0.0, sign(o.z));
+}
+fn surface(d: f32, ray: vec3f, r1: vec3f, r2: vec3f, c1: vec3f, c2: vec3f, A: mat3x3f, B: mat3x3f, l: vec3f, pixel: f32) -> vec3f {
+  let o = d * r1 - c1;
+  let e = d * r2 - c2;
+  // on an edge, these are the faces that the ray sees, not the ones that face away
+  let v1 = top(o - 1e-4 * r1);
+  let v2 = top(e - 1e-4 * r2);
+  let apart = dot(v1, o) - a - dot(v2, e) + b;
+  let t = clamp(0.5 + apart / (2.0 * w), 0.0, 1.0);
+  let n = normalize(mix(A * v1, B * v2, t));
+  let least = select(1e-3, sqrt(pixel), abs(apart) < w);
+  // the average color of the faces in the pixel, without the ones that face away
+  let s1 = shares(o, n * A, r1, pixel, least);
+  let s2 = shares(e, n * B, r2, pixel, least);
+  var sum = vec2f(0.0);
+  for (var i = 0; i < 9; i++) {
+    let share = s1[i / 3] * s2[i % 3];
+    if (share <= 0.0) { continue; }
+    let m = normalize(mix(A[i / 3] * sign(o[i / 3]), B[i % 3] * sign(e[i % 3]), t));
+    if (dot(m, ray) < 0.0) { sum += share * vec2f(0.15 - 0.35 * dot(m, ray) + 0.4 * max(dot(m, l), 0.0), 1.0); }
+  }
+  let color = select(0.15 + 0.35 * abs(dot(n, ray)) + 0.4 * max(dot(n, l), 0.0), sum.x / max(sum.y, 1e-6), sum.y > 1e-3);
+  // rings: the rounded distance to the center of the small cube, odd ones darker
+  let s = length(o) / 0.1;
+  let wide = spread(A * normalize(o) / 0.1, n, ray, pixel, least);
+  let gray = color * (1.0 - 0.25 * (odd(s + wide / 2.0) - odd(s - wide / 2.0)) / wide);
+  // the red line is where the two cubes weigh the same
+  let slope = A * v1 - B * v2;
+  let half = 0.012 * length(slope - n * dot(n, slope));
+  let red = within(apart, spread(slope, n, ray, pixel, least), -half, half);
+  return mix(vec3f(gray), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+fn shade(at: vec2f) -> vec3f {
+  let z = 4.0;
+  let front = z - 0.97;
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let ray = normalize(v);
+  let angle = 2.0 / (u.size.y * length(v)); // the width of a pixel at distance 1
+  // the small cube is centered on the pointer, projected onto the plane that touches the nearest corner of the other one
+  let center = vec3f(u.light * front / 2.6, -front);
+  // the ray and the center of each cube, in the axes of that cube
+  let A = axes(vec3f(-0.25, -0.5, 1));
+  let B = axes(vec3f(0.5, 0.45, 1));
+  var r1 = ray * A;
+  r1 = select(r1, vec3f(1e-6), abs(r1) < vec3f(1e-6));
+  var r2 = ray * B;
+  r2 = select(r2, vec3f(1e-6), abs(r2) < vec3f(1e-6));
+  let c1 = center * A;
+  let c2 = vec3f(0.0, 0.0, -z) * B;
+  // along a ray, the shape's equation only ever bends down between two edges, so the ray is deepest inside the shape,
+  // or closest to it, where it crosses from one face of a cube to another: |x| = |y|, |y| = |z| or |z| = |x|
+  var parts: array<Part, 12>;
+  var count = 0;
+  for (var i = 0; i < 12; i++) {
+    let first = i < 6;
+    let r = select(r2, r1, first);
+    let c = select(c2, c1, first);
+    let k = i % 3;
+    let j = (k + 1) % 3;
+    let s = f32((i / 3) % 2) * 2.0 - 1.0;
+    let x = (c[k] - s * c[j]) / (r[k] - s * r[j]);
+    if (!(x > 0.0 && x < 1e3)) { continue; }
+    let o = x * r1 - c1;
+    let e = x * r2 - c2;
+    let here = select(e, o, first);
+    if (abs(here[k]) < abs(here[(k + 2) % 3]) - 1e-5) { continue; }
+    let f = vec2f(max(abs(o.x), max(abs(o.y), abs(o.z))) - a, max(abs(e.x), max(abs(e.y), abs(e.z))) - b);
+    let near = max(w - abs(f.x - f.y), 0.0);
+    let value = min(f.x, f.y) - near * near / (4.0 * w);
+    let t = clamp(0.5 + (f.x - f.y) / (2.0 * w), 0.0, 1.0);
+    // the slope of the equation with each of the two faces
+    let rest = select((1.0 - t) * (A * top(o)), t * (B * top(e)), first);
+    let own = select(t, 1.0 - t, first);
+    let g = rest + own * sign(here[k]) * select(B[k], A[k], first);
+    let h = rest + own * sign(here[j]) * select(B[j], A[j], first);
+    let other = select((1.0 - t) * dot(top(o), r1), t * dot(top(e), r2), first);
+    let m = other + own * vec2f(sign(here[k]) * r[k], sign(here[j]) * r[j]);
+    if (m.x * m.y >= 0.0) { continue; }
+    let gap = value / length((g * m.y - h * m.x) / (m.y - m.x));
+    let cover = clamp(0.5 - gap / (x * angle), 0.0, 1.0);
+    if (cover > 0.0) {
+      parts[count] = Part(x, cover, value < 0.0, 0.0);
+      count++;
+    }
+  }
+  if (count == 0) { return vec3f(1.0); }
+  // where the ray enters the shape before each of those
+  for (var i = 0; i < 2; i++) {
+    let x = select(enter(r2, c2, b), enter(r1, c1, a), i == 0);
+    if (x > 1e8) { continue; }
+    let o = abs(x * r1 - c1);
+    let e = abs(x * r2 - c2);
+    let apart = max(o.x, max(o.y, o.z)) - a - max(e.x, max(e.y, e.z)) + b;
+    if (select(apart, -apart, i == 0) < 0.99 * w) { continue; }
+    for (var k = 0; k < count; k++) { if (x <= parts[k].at) { parts[k].enter = max(parts[k].enter, x); } }
+  }
+  // the blend is only where the ray is inside both cubes grown by w
+  if (max(enter(r1, c1, a + w), enter(r2, c2, b + w)) < 1e8) {
+    var other: array<Side, 6>;
+    for (var j = 0; j < 6; j++) { other[j] = side(r2, c2, b, j); }
+    for (var i = 0; i < 6; i++) {
+      let f = side(r1, c1, a, i);
+      if (f.first > f.last) { continue; }
+      for (var j = 0; j < 6; j++) {
+        let g = other[j];
+        let first = max(f.first, g.first);
+        let last = min(f.last, g.last);
+        if (first > last) { continue; }
+        // one quadratic for each pair of faces
+        let p = f.m - g.m;
+        let q = f.p - g.p;
+        let M = w * (f.m + g.m) - p * q;
+        let C = q * q - 2.0 * w * (f.p + g.p) + w * w;
+        let H = M * M - p * p * C;
+        if (H < 0.0) { continue; }
+        // the same root either way, without subtracting two numbers that are almost equal
+        let x = select((M + sqrt(H)) / (p * p), C / (M - sqrt(H)), M < 0.0);
+        if (x >= first - 1e-5 && x <= last + 1e-5 && abs(p * x + q) <= w * 1.0001) {
+          for (var k = 0; k < count; k++) { if (x <= parts[k].at) { parts[k].enter = max(parts[k].enter, x); } }
+        }
+      }
+    }
+  }
+  for (var k = 0; k < count; k++) { if (parts[k].inside && parts[k].enter > 0.0) { parts[k].at = parts[k].enter; } }
+  let l = normalize(center - vec3f(0.0, 0.0, -z));
+  // nearest first: where one part covers only some of the pixel, the next one or the background shows behind it
+  var color = vec3f(0.0);
+  var left = 1.0;
+  for (var i = 0; i < count && left > 0.002; i++) {
+    var k = 0;
+    for (var j = 1; j < count; j++) { if (parts[j].at < parts[k].at) { k = j; } }
+    let part = parts[k];
+    parts[k].at = 1e9;
+    color += left * part.cover * surface(part.at, ray, r1, r2, c1, c2, A, B, l, part.at * angle);
+    left *= 1.0 - part.cover;
+  }
+  return color + left;
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const W = canvas.width, S = canvas.height, image = context.createImageData(W, S), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const { sqrt, abs, hypot, max, min, sign } = Math, unit = v => { const m = hypot(...v); return v.map(a => a / m); }, a = 0.35, b = 0.6, w = 0.5;
+      const axes = v => { const f = unit(v), s = unit([f[2], 0, -f[0]]); return [s, [f[1] * s[2] - f[2] * s[1], f[2] * s[0] - f[0] * s[2], f[0] * s[1] - f[1] * s[0]], f]; };
+      const center = [...light.map(v => v * 3.03 / 2.6), -3.03], l = unit([center[0], center[1], 0.97]);
+      const boxes = [[axes([-0.25, -0.5, 1]), center, a], [axes([0.5, 0.45, 1]), [0, 0, -4], b]].map(([Q, c, h]) => ({ Q, h, c: Q.map(q => dot(q, c)) }));
+      const enter = (r, c, h) => {
+        let near = -Infinity, far = Infinity;
+        for (let j = 0; j < 3; j++) { const t = c[j] / r[j], e = h / abs(r[j]); if (t - e > near) near = t - e; if (t + e < far) far = t + e; }
+        return near <= far ? near : Infinity;
+      };
+      const sides = (r, c, h) => [0, 1, 2, 3, 4, 5].map(i => {
+        const v = i < 3 ? -1 : 1, k = i % 3, m = v * r[k], p = -v * c[k] - h;
+        let first = max(0, min(-p / m, (w - p) / m)), last = max(-p / m, (w - p) / m);
+        for (const n of [(k + 1) % 3, (k + 2) % 3]) for (const s of [-1, 1]) {
+          const x = m - s * r[n] || 1e-12, at = -(p + h + s * c[n]) / x;
+          if (x > 0) first = max(first, at); else last = min(last, at);
+        }
+        return { m, p, first, last };
+      }).filter(s => s.first <= s.last);
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const ray = unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6]), rs = boxes.map(({ Q }) => Q.map(q => dot(q, ray) || 1e-9));
+        let d = min(...boxes.map(({ c, h }, k) => enter(rs[k], c, h)));
+        if (boxes.every(({ c, h }, k) => enter(rs[k], c, h + w) < Infinity)) {
+          const [F, G] = boxes.map(({ c, h }, k) => sides(rs[k], c, h));
+          for (const f of F) for (const g of G) {
+            const p = f.m - g.m, q = f.p - g.p, M = w * (f.m + g.m) - p * q, C = q * q - 2 * w * (f.p + g.p) + w * w, H = sqrt(M * M - p * p * C), x = M < 0 ? C / (M - H) : (M + H) / (p * p);
+            if (x >= max(f.first, g.first) - 1e-9 && x <= min(f.last, g.last) + 1e-9 && abs(p * x + q) <= w * 1.0001) d = min(d, x);
+          }
+        }
+        if (d === Infinity) { image.data.set([255, 255, 255, 255], i); continue; }
+        const [[o, top1, v1], [, top2, v2]] = boxes.map(({ Q, c }, k) => {
+          const p = rs[k].map((v, j) => d * v - c[j]), top = max(...p.map(abs)), j = p.findIndex(x => abs(x) === top);
+          return [p, top, Q[j].map(x => x * sign(p[j]))];
+        });
+        const apart = top1 - a - top2 + b, t = min(1, max(0, 0.5 + apart / (2 * w))), n = unit(v1.map((x, j) => (1 - t) * x + t * v2[j]));
+        const slope = v1.map((x, j) => x - v2[j]), along = dot(n, slope), red = abs(apart) < 0.012 * hypot(...slope.map((x, j) => x - along * n[j]));
+        const c = 255 * (0.15 - 0.35 * dot(n, ray) + 0.4 * max(0, dot(n, l))) * (Math.round(hypot(...o) / 0.1) % 2 ? 0.75 : 1);
+        image.data.set(red ? [226, 45, 48, 255] : [c, c, c, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h2 id="23-cuts">2.3. Cuts</h2>
+<h3 id="231-sphere-to-sphere-cut">2.3.1. Sphere-to-Sphere Cut</h3>
+<div>
+$$
+\begin{array}{l|l}
+& \max(f_1, -f_2) = 0, \quad f_i = \lVert d\,r - c_i \rVert^2 - R_i^2 \\[6pt]
+\hline
+\text{Distance} & d = \begin{cases} d_1^- & d_1^- \notin \left[ d_2^-,\ d_2^+ \right] \\[6pt] d_2^+ & d_1^- \in \left[ d_2^-,\ d_2^+ \right], \quad d_2^+ < d_1^+ \end{cases} \\[16pt]
+& d_i^\pm = c_i \cdot r \pm \sqrt{(c_i \cdot r)^2 - c_i \cdot c_i + R_i^2} \\[6pt]
+\hline
+\text{Normal} & n = \begin{cases} \dfrac{d\,r - c_1}{R_1} & d = d_1^- \\[10pt] \dfrac{c_2 - d\,r}{R_2} & d = d_2^+ \end{cases}
+\end{array}
+$$
+</div>
+<div class="cut-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray sphere with a round bite cut out of it where the pointer is. A thin red line runs around the edge of the bite." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.5013, -0.1228]; // where the sphere that cuts is while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+// the color of one of the two spheres, whose outward normal at the point p is n. turn is -1 on the cut, which is seen from inside
+fn surface(p: vec3f, n: vec3f, r: vec3f, R: f32, axis: vec3f, edge: f32, turn: f32, pixel: f32) -> vec3f {
+  let m = n * turn;
+  let color = 0.15 + 0.35 * max(dot(m, -r), 0.0) + 0.4 * max(dot(m, axis), 0.0);
+  // the distance along the surface: to the far end of the sphere, or to the deepest point of the cut
+  let s = R * acos(clamp(-dot(n, axis), -1.0, 1.0));
+  let slope = axis - n * dot(n, axis);
+  let wide = spread(slope / max(length(slope), 1e-4), m, r, pixel, sqrt(pixel));
+  // rings: the rounded distance, odd ones darker
+  let x = s / 0.15;
+  let w = wide / 0.15;
+  let gray = color * (1.0 - 0.25 * (odd(x + w / 2.0) - odd(x - w / 2.0)) / w);
+  return mix(vec3f(gray), vec3f(226.0, 45.0, 48.0) / 255.0, within(s, wide, edge - 0.012, edge + 0.012));
+}
+fn shade(at: vec2f) -> vec3f {
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let r = normalize(v);
+  let angle = 2.0 / (u.size.y * length(v)); // the width of a pixel at distance 1
+  let R = vec2f(0.75, 0.6);
+  let z = 4.0;
+  let front = z - 0.45;
+  // the sphere that cuts is centered on the pointer, projected onto a plane just in front of the first one's center
+  let c1 = vec3f(0.0, 0.0, -z);
+  let c2 = vec3f(u.light * front / 2.6, -front);
+  let b = vec2f(dot(c1, r), dot(c2, r));
+  let h = b * b - vec2f(dot(c1, c1), dot(c2, c2)) + R * R;
+  let root = sqrt(max(h, vec2f(0.0)));
+  // where the ray enters the first sphere, and where it leaves the second. if it misses, the two distances are complex,
+  // and the real part is where it comes closest
+  let d = vec2f(b.x - root.x, b.y + root.y);
+  let pixel = d * angle;
+  let cover = clamp(0.5 - (sqrt(max(R.x * R.x - h.x, 0.0)) - R.x) / pixel.x, 0.0, 1.0);
+  if (cover == 0.0) { return vec3f(1.0); }
+  let D = length(c2 - c1);
+  let axis = (c2 - c1) / D; // which also points to the light
+  // the red line is where the two spheres meet
+  let middle = (D + (R.x * R.x - R.y * R.y) / D) / 2.0;
+  let meet = middle < R.x;
+  let p1 = d.x * r - c1;
+  let p2 = d.y * r - c2;
+  let n1 = normalize(p1);
+  let n2 = normalize(p2);
+  // how much of the pixel enters the first sphere inside the second
+  let q1 = d.x * r - c2;
+  let gone = clamp(0.5 - (length(q1) - R.y) / spread(normalize(q1), n1, r, pixel.x, sqrt(pixel.x)), 0.0, 1.0);
+  var color = vec3f(1.0);
+  if (gone > 0.0) {
+    // there it goes on to where it leaves the second, and how much of that is still inside the first
+    let q2 = d.y * r - c1;
+    var left = 1.0;
+    if (dot(q2, r) > 0.0) { left = clamp(0.5 - (length(q2) - R.x) / spread(normalize(q2), -n2, r, pixel.y, sqrt(pixel.y)), 0.0, 1.0); }
+    if (left > 0.0) {
+      let edge = select(-9.0, R.y * acos(clamp((D - middle) / R.y, -1.0, 1.0)), meet);
+      color = mix(color, surface(p2, n2, r, R.y, axis, edge, -1.0, pixel.y), left);
+    }
+  }
+  if (gone < 1.0) {
+    let edge = select(-9.0, R.x * acos(clamp(-middle / R.x, -1.0, 1.0)), meet);
+    color = mix(surface(p1, n1, r, R.x, axis, edge, 1.0, pixel.x), color, gone);
+  }
+  return mix(vec3f(1.0), color, cover);
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const W = canvas.width, S = canvas.height, image = context.createImageData(W, S), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const { sqrt, abs, acos, hypot, max, min } = Math, unit = v => { const m = hypot(...v); return v.map(a => a / m); }, R1 = 0.75, R2 = 0.6, front = 3.55;
+      const c1 = [0, 0, -4], c2 = [...light.map(v => v * front / 2.6), -front], g1 = dot(c1, c1) - R1 * R1, g2 = dot(c2, c2) - R2 * R2;
+      const between = c2.map((v, i) => v - c1[i]), D = hypot(...between), axis = unit(between), middle = (D + (R1 * R1 - R2 * R2) / D) / 2;
+      const arc = (x, R) => R * acos(max(-1, min(1, x / R)));
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const r = unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6]), b1 = dot(c1, r), b2 = dot(c2, r), s1 = sqrt(b1 * b1 - g1), s2 = sqrt(b2 * b2 - g2);
+        const inside = b1 - s1 >= b2 - s2 && b1 - s1 <= b2 + s2, d = inside ? b2 + s2 : b1 - s1;
+        if (!(d < b1 + s1)) { image.data.set([255, 255, 255, 255], i); continue; }
+        const n = r.map((v, j) => inside ? (c2[j] - d * v) / R2 : (d * v - c1[j]) / R1), x = dot(n, axis);
+        const s = inside ? arc(x * R2, R2) : arc(-x * R1, R1), edge = inside ? arc(D - middle, R2) : arc(-middle, R1);
+        const v = 255 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, x)) * (Math.round(s / 0.15) % 2 ? 0.75 : 1);
+        image.data.set(middle < R1 && abs(s - edge) < 0.012 ? [226, 45, 48, 255] : [v, v, v, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h2 id="24-domain-repetition">2.4. Domain Repetition</h2>
+<p>It’s a bit more involved than the modulo trick, but you can fold ray-space towards your initial object to draw an unbounded number of them for approximately the cost of one.</p>
+<h3 id="241-linear-domain-repetition">2.4.1. Linear Domain Repetition</h3>
+<p>I think of this as solving a program in the logistics sense; given a screen ray figure out the closest sphere index <em>k</em> that intersects with that ray.</p>
+<div>
+$$
+\begin{array}{l|l}
+& \lVert d\,r - c_k \rVert = R, \quad c_k = c + k\,s, \quad k \in \mathbb{Z}, \quad \lVert s \rVert \ge 2R \\[6pt]
+\hline
+\text{Distance} & d = c_k \cdot r - \sqrt{(c_k \cdot r)^2 - c_k \cdot c_k + R^2} \\[8pt]
+& k = \left\lceil \max \left( k^-,\ -\dfrac{c \cdot r}{s \cdot r} \right) \right\rceil \quad \text{if} \quad k \le k^+, \quad s \leftarrow \operatorname{sgn}(s \cdot r)\,s \\[12pt]
+& k^\pm = \dfrac{B \pm \sqrt{B^2 - A C}}{A} \\[10pt]
+& A = s \cdot s - (s \cdot r)^2, \quad B = (s \cdot r)(c \cdot r) - s \cdot c, \quad C = c \cdot c - (c \cdot r)^2 - R^2 \\[6pt]
+\hline
+\text{Normal} & n = \dfrac{d\,r - c_k}{R}
+\end{array}
+$$
+</div>
+<div class="row-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="An endless straight row of gray spheres that turns with the pointer. Each sphere has a thin red line around its middle." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.7, -0.5]; // which way the row turns while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -sqrt(pixel))), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// the average color of the rings from s - w / 2 to s + w / 2, with a red line at a
+fn paint(color: f32, s: f32, w: f32, a: f32) -> vec3f {
+  let low = s - w / 2.0;
+  let high = s + w / 2.0;
+  let red = max(min(high, a + 0.08) - max(low, a - 0.08), 0.0) / w;
+  return mix(vec3f(color * (1.0 - 0.25 * (odd(high) - odd(low)) / w)), vec3f(226.0, 45.0, 48.0) / 255.0, red);
+}
+// sphere k of the row: its color, how much of the pixel it covers, and how much of that shows beside the sphere before it
+struct Ball { color: vec3f, cover: f32, shows: f32 };
+fn ball(k: f32, c: vec3f, s: vec3f, r: vec3f, row: vec3f, R: f32, angle: f32) -> Ball {
+  let q = c + k * s;
+  let b = dot(q, r);
+  // if the ray misses, the two distances are complex: b is where it comes closest, and the imaginary part gives the gap
+  let off = q - b * r;
+  let close = length(off);
+  let pixel = b * angle;
+  let rim = (R - close) / pixel;
+  let cover = clamp(0.5 + rim, 0.0, 1.0);
+  // the same for the sphere before it. what it hides depends on whether their outlines face the same way
+  let ahead = b - dot(s, r);
+  let other = q - s - ahead * r;
+  let hides = select(0.0, clamp(0.5 + (R - length(other)) / (ahead * angle), 0.0, 1.0), ahead > 0.0);
+  let way = dot(off, other) / max(close * length(other), 1e-6);
+  let shows = cover - mix(cover * hides, select(max(cover + hides - 1.0, 0.0), min(cover, hides), way > 0.0), abs(way));
+  // the middle of the part that shows, which can be a thin sliver at the outline
+  let inner = clamp(R - pixel * (rim - 0.5 * (min(rim, 0.5) + hides * max(way, 0.0) - 0.5)), 0.0, R);
+  let d = b - sqrt(R * R - inner * inner);
+  let n = normalize(d * r - q);
+  let l = normalize(vec3f(u.light * (4.0 - R) / 2.6, R)); // from the middle sphere to the pointer
+  let color = 0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(dot(n, l), 0.0);
+  // rings: the rounded distance, along the surface, to the end of the sphere, odd ones darker. the red line is halfway
+  let rings = 12.0 / 3.14159265;
+  let x = acos(clamp(dot(n, row), -1.0, 1.0)) * rings;
+  let slope = (n * dot(n, row) - row) / max(length(cross(n, row)), 1e-4) * rings / R;
+  return Ball(paint(color, x, spread(slope, n, r, pixel), 6.0), cover, shows);
+}
+fn shade(at: vec2f) -> vec3f {
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let r = normalize(v);
+  let angle = 2.0 / (u.size.y * length(v)); // the width of a pixel at distance 1
+  let R = 0.5;
+  let c = vec3f(0.0, 0.0, -4.0);
+  // the step from one sphere to the next. the end on the pointer's side comes closer
+  let row = normalize(vec3f(1.0, 0.7 * u.light.x * u.light.y, 1.6 * u.light.x));
+  let s = 1.4 * row * select(1.0, -1.0, dot(row, r) < 0.0);
+  let sr = dot(s, r);
+  let cr = dot(c, r);
+  let A = dot(s, s) - sr * sr;
+  let B = sr * cr - dot(s, c);
+  let C = dot(c, c) - cr * cr;
+  // the ray passes within w of the centers from k = middle - reach to middle + reach. where it misses them, k is complex,
+  // and the real part is still the middle: the place on the row that the ray comes closest to
+  let middle = B / A;
+  let pixel = max(cr + middle * sr, 0.0) * angle;
+  let wide = R + pixel;
+  let tight = max(R - pixel / 2.0, 0.0);
+  let H = vec2f(B * B) - A * (C - vec2f(wide * wide, tight * tight));
+  let start = -cr / sr; // leaves out the spheres behind the camera
+  if (H.x < 0.0) { return vec3f(1.0); }
+  // the spheres from low to high cover at least a part of the pixel
+  let low = ceil(max(middle - sqrt(H.x) / A, start));
+  let high = floor(middle + sqrt(H.x) / A);
+  if (low > high) { return vec3f(1.0); }
+  // the first one that covers all of it, and the one in front of that. if there is none, the two that the ray comes closest to
+  var k = clamp(floor(middle), low, high);
+  if (H.y > 0.0) {
+    let whole = ceil(max(middle - sqrt(H.y) / A, start));
+    if (whole <= middle + sqrt(H.y) / A) { k = whole - 1.0; }
+  }
+  var color = vec3f(1.0);
+  if (k >= low) {
+    let front = ball(k, c, s, r, row, R, angle);
+    color += front.cover * (front.color - 1.0);
+  }
+  if (k + 1.0 <= high) {
+    let back = ball(k + 1.0, c, s, r, row, R, angle);
+    color += back.shows * (back.color - 1.0);
+  }
+  return color;
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const W = canvas.width, S = canvas.height, image = context.createImageData(W, S), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const { sqrt, abs, acos, hypot, max, min, ceil } = Math, unit = v => { const m = hypot(...v); return v.map(a => a / m); }, R = 0.5, c = [0, 0, -4];
+      const row = unit([1, 0.7 * light[0] * light[1], 1.6 * light[0]]), l = unit([...light.map(v => v * (4 - R) / 2.6), R]);
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const r = unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6]), turn = dot(row, r) < 0 ? -1.4 : 1.4, s = row.map(v => v * turn);
+        const sr = dot(s, r), cr = dot(c, r), A = dot(s, s) - sr * sr, B = sr * cr - dot(s, c), H = sqrt(B * B - A * (dot(c, c) - cr * cr - R * R));
+        const k = ceil(max((B - H) / A, -cr / sr));
+        if (!(k <= (B + H) / A)) { image.data.set([255, 255, 255, 255], i); continue; }
+        const q = c.map((v, j) => v + k * s[j]), b = dot(q, r), d = b - sqrt(max(0, b * b - dot(q, q) + R * R)), n = r.map((v, j) => (d * v - q[j]) / R);
+        const x = acos(max(-1, min(1, dot(n, row)))) * 12 / Math.PI, v = 255 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, dot(n, l))) * (Math.round(x) % 2 ? 0.75 : 1);
+        image.data.set(abs(x - 6) < 0.08 ? [226, 45, 48, 255] : [v, v, v, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h3 id="242-radial-domain-repetition">2.4.2. Radial Domain Repetition</h3>
+<div>
+$$
+\begin{array}{l|l}
+& \lVert d\,r - c_k \rVert = R, \quad c_k = c + u \cos \dfrac{2\pi k}{N} + v \sin \dfrac{2\pi k}{N}, \quad k \in \mathbb{Z} \\[8pt]
+& u \cdot v = 0, \quad \lVert u \rVert = \lVert v \rVert \ge \dfrac{R}{\sin(\pi / N)}, \quad N \ge 4 \\[10pt]
+\hline
+\text{Distance} & d = \min\limits_{k \in K} d_k, \quad d_k = c_k \cdot r - \sqrt{(c_k \cdot r)^2 - c_k \cdot c_k + R^2} \\[8pt]
+& K = \left\{ \left\lfloor \dfrac{N\theta}{2\pi} \right\rfloor,\ \left\lceil \dfrac{N\theta}{2\pi} \right\rceil \right\}, \quad \lvert K \rvert \le 8, \quad s = \pm 1 \\[12pt]
+& \theta = \operatorname{atan2}(r \cdot v,\ r \cdot u) + \operatorname{atan2}(-s\beta,\ \alpha) \pm \arccos \left( \dfrac{1}{m} \left( \dfrac{p}{\alpha} + \dfrac{s\,q}{\beta} \right) \right) \\[12pt]
+& \alpha = \sqrt{m^2 + \lambda}, \quad \beta = \sqrt{-\lambda}, \quad \lambda^3 + B\lambda^2 + C\lambda + m^2 q^2 = 0 \\[8pt]
+& \lambda = -\dfrac{B}{3} + \begin{cases} \sqrt[3]{-\dfrac{Q}{2} + \sqrt{\Delta}} + \sqrt[3]{-\dfrac{Q}{2} - \sqrt{\Delta}} & \Delta \ge 0 \\[10pt] 2 \sqrt{-\dfrac{P}{3}}\, \cos \left( \dfrac{1}{3} \arccos \left( \dfrac{3Q}{2P} \sqrt{-\dfrac{3}{P}} \right) \right) & \Delta < 0 \end{cases} \\[10pt]
+& P = C - \dfrac{B^2}{3}, \quad Q = \dfrac{2B^3}{27} - \dfrac{B\,C}{3} + m^2 q^2, \quad \Delta = \dfrac{Q^2}{4} + \dfrac{P^3}{27} \\[10pt]
+& B = g + m^2, \quad C = g\,m^2 + p^2 + q^2, \quad g = c \cdot c - (c \cdot r)^2 + u \cdot u - R^2 \\[6pt]
+& p = \dfrac{(r \cdot u)(c \cdot u) + (r \cdot v)(c \cdot v)}{m} - m\,(c \cdot r) \\[10pt]
+& q = \dfrac{(r \cdot u)(c \cdot v) - (r \cdot v)(c \cdot u)}{m}, \quad m = \sqrt{(r \cdot u)^2 + (r \cdot v)^2} \\[10pt]
+\hline
+\text{Normal} & n = \dfrac{d\,r - c_k}{R}, \quad k = \operatorname*{argmin}\limits_{k \in K} d_k
+\end{array}
+$$
+</div>
+<div class="ring-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="Twelve gray spheres in a ring that turns to face the pointer. Each sphere has a thin red line around its middle." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.5804, -0.1422]; // the same axis as the straight row at rest, while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+struct Part { at: f32, cover: f32, index: f32, n: vec3f };
+fn surface(n: vec3f, r: vec3f, l: vec3f, R: f32, pixel: f32) -> vec3f {
+  let color = 0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(dot(n, l), 0.0);
+  // rings: the rounded distance, along the surface, to the end of the sphere, odd ones darker. the red line is halfway
+  let y = acos(clamp(dot(n, l), -1.0, 1.0)) * 8.0 / 3.14159265;
+  let slope = n * dot(n, l) - l;
+  let w = spread(slope / max(length(slope), 1e-4) * 8.0 / 3.14159265 / R, n, r, pixel, sqrt(pixel));
+  let gray = color * (1.0 - 0.25 * (odd(y + w / 2.0) - odd(y - w / 2.0)) / w);
+  return mix(vec3f(gray), vec3f(226.0, 45.0, 48.0) / 255.0, within(y, w, 3.9, 4.1));
+}
+fn shade(at: vec2f) -> vec3f {
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let r = normalize(v);
+  let angle = 2.0 / (u.size.y * length(v)); // the width of a pixel at distance 1
+  let N = 12.0;
+  let R = 0.25;
+  let wide = R + 5.0 * angle; // a pixel more, to find the spheres that only touch this one
+  let c = vec3f(0.0, 0.0, -4.0);
+  // sphere k is centered on c + cos(2 pi k / N) * U + sin(2 pi k / N) * V
+  let l = normalize(vec3f(u.light * 4.0 / 2.6, 1.0)); // the ring faces the pointer, and the light shines from there
+  let x = normalize(vec3f(l.z, 0.0, -l.x));
+  let U = 1.1 * x;
+  let V = 1.1 * cross(l, x);
+  let ru = dot(r, U);
+  let rv = dot(r, V);
+  let cr = dot(c, r);
+  let mm = ru * ru + rv * rv;
+  let m = sqrt(mm);
+  let p = (ru * dot(c, U) + rv * dot(c, V)) / m - cr * m;
+  let q = (ru * dot(c, V) - rv * dot(c, U)) / m;
+  let g = dot(c, c) - cr * cr + dot(U, U) - wide * wide;
+  // the angles where the circle of centers is exactly that far from the ray: a parabola meets a unit circle there,
+  // and the largest root of j^3 + Bj^2 + Hj + mmqq = 0 turns the parabola into two straight lines
+  let B = g + mm;
+  let H = g * mm + p * p + q * q;
+  let P = H - B * B / 3.0;
+  let Q = 2.0 * B * B * B / 27.0 - B * H / 3.0 + mm * q * q;
+  let D = Q * Q / 4.0 + P * P * P / 27.0;
+  var j = -B / 3.0;
+  if (D >= 0.0) {
+    let t = -select(-1.0, 1.0, Q > 0.0) * pow(abs(Q) / 2.0 + sqrt(D) + 1e-20, 1.0 / 3.0);
+    j += t - P / (3.0 * t);
+  } else {
+    j += 2.0 * sqrt(-P / 3.0) * cos(acos(clamp(1.5 * Q / P * sqrt(-3.0 / P), -1.0, 1.0)) / 3.0);
+  }
+  j = clamp(-mm * q * q / (H + j * (B + j)), -mm, 0.0); // the same root, from the product of all three: more accurate when it is small
+  let b = sqrt(-j);
+  // pa = p / a and qb = q / b, written so that neither divides one tiny number by another
+  let pa = select(-1.0, 1.0, p >= 0.0) * select(abs(p) / sqrt(max(mm + j, 1e-20)), sqrt(max(-j - g - q * q / min(j, -1e-20), 0.0)), mm + j < 0.01 * mm);
+  let qb = select(-1.0, 1.0, q >= 0.0) * sqrt(max(g + j + pa * pa, 0.0));
+  let a = select(sqrt(max(mm + j, 0.0)), abs(p) / max(abs(pa), 1e-10), mm + j < 0.01 * mm);
+  // how far each line is from the center, times m. the smaller one comes from their product, again for accuracy
+  let same = select(1.0, -1.0, pa * qb < 0.0);
+  let large = pa + same * qb;
+  let small = -(g + j) / large;
+  var parts: array<Part, 12>;
+  var count = 0;
+  for (var i = 0; i < 4; i++) {
+    let s = f32(i & 1) * 2.0 - 1.0;
+    let e = select(small, large, s == same) / m;
+    if (abs(e) > 1.1) { continue; } // a little slack for rounding: each sphere gets its own exact test below
+    let turn = atan2(rv * a - s * b * ru, ru * a + s * b * rv) + (f32(i >> 1u) * 2.0 - 1.0) * acos(clamp(e, -1.0, 1.0));
+    for (var k = -1; k < 3; k++) { // the two spheres on both sides of that angle
+      let j = floor(turn * N / 6.28318531) + f32(k);
+      let index = j - N * floor(j / N);
+      let ck = c + cos(index * 6.28318531 / N) * U + sin(index * 6.28318531 / N) * V;
+      let n = dot(ck, r);
+      let h = n * n - dot(ck, ck) + R * R;
+      // if h < 0, the ray misses and the two distances are complex: n is where it comes closest, and sqrt(-h) gives the gap
+      let close = sqrt(max(R * R - h, 0.0));
+      let cover = clamp(0.5 - (close - R) / (n * angle), 0.0, 1.0);
+      // at the outline, the middle of that part is what shows
+      let inner = min(close, R - 0.5 * cover * n * angle);
+      let d = n - sqrt(R * R - inner * inner);
+      var known = cover == 0.0;
+      for (var q = 0; q < count; q++) { known = known || parts[q].index == index; }
+      if (!known) {
+        parts[count] = Part(d, cover, index, (d * r - ck) / R);
+        count++;
+      }
+    }
+  }
+  // nearest first: where one sphere covers only some of the pixel, the next one or the background shows behind it
+  var color = vec3f(0.0);
+  var left = 1.0;
+  for (var i = 0; i < count && left > 0.002; i++) {
+    var k = 0;
+    for (var j = 1; j < count; j++) { if (parts[j].at < parts[k].at) { k = j; } }
+    let part = parts[k];
+    parts[k].at = 1e9;
+    color += left * part.cover * surface(normalize(part.n), r, l, R, part.at * angle);
+    left *= 1.0 - part.cover;
+  }
+  return color + left;
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    draw = () => {
+      const W = canvas.width, S = canvas.height, image = context.createImageData(W, S), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const { sqrt, abs, acos, atan2, cos, sin, cbrt, floor, hypot, max, min, PI } = Math, unit = v => { const m = hypot(...v); return v.map(a => a / m); }, N = 12, R = 0.25, c = [0, 0, -4];
+      const l = unit([...light.map(v => v * 4 / 2.6), 1]), x = unit([l[2], 0, -l[0]]), y = [l[1] * x[2] - l[2] * x[1], l[2] * x[0] - l[0] * x[2], l[0] * x[1] - l[1] * x[0]];
+      const U = x.map(v => 1.1 * v), V = y.map(v => 1.1 * v), cu = dot(c, U), cv = dot(c, V), cc = dot(c, c);
+      const ring = Array.from({ length: N }, (_, k) => { const t = 2 * PI * k / N; return { at: c.map((v, i) => v + cos(t) * U[i] + sin(t) * V[i]) }; });
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) {
+        const r = unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6]), ru = dot(r, U), rv = dot(r, V), cr = dot(c, r), mm = ru * ru + rv * rv, m = sqrt(mm);
+        const p = (ru * cu + rv * cv) / m - cr * m, q = (ru * cv - rv * cu) / m, g = cc - cr * cr + 1.21 - R * R, B = g + mm, H = g * mm + p * p + q * q;
+        const P = H - B * B / 3, Q = 2 * B ** 3 / 27 - B * H / 3 + mm * q * q, D = Q * Q / 4 + P ** 3 / 27;
+        const j = min(0, max(-mm, (D >= 0 ? cbrt(-Q / 2 + sqrt(D)) + cbrt(-Q / 2 - sqrt(D)) : 2 * sqrt(-P / 3) * cos(acos(max(-1, min(1, 1.5 * Q / P * sqrt(-3 / P)))) / 3)) - B / 3));
+        const b = sqrt(-j), flip = mm + j < 0.01 * mm, pa = (p < 0 ? -1 : 1) * (flip ? sqrt(max(0, -(j + g + q * q / j))) : abs(p) / sqrt(mm + j));
+        const qb = (q < 0 ? -1 : 1) * sqrt(max(0, g + j + pa * pa)), a = flip ? abs(p) / max(abs(pa), 1e-20) : sqrt(mm + j);
+        let d = Infinity, hit;
+        for (const s of [1, -1]) {
+          const e = (pa + s * qb) / m;
+          if (abs(e) <= 1) for (const w of [acos(e), -acos(e)]) for (const k of [0, 1]) {
+            const ball = ring[(floor((atan2(rv, ru) + atan2(-s * b, a) + w) * N / (2 * PI)) + k + 4 * N) % N], n = dot(ball.at, r), t = n - sqrt(n * n - dot(ball.at, ball.at) + R * R);
+            if (t < d) { d = t; hit = ball; }
+          }
+        }
+        if (!hit) { image.data.set([255, 255, 255, 255], i); continue; }
+        const n = r.map((v, j) => (d * v - hit.at[j]) / R), z = acos(max(-1, min(1, dot(n, l)))) * 8 / PI, v = 255 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, dot(n, l))) * (Math.round(z) % 2 ? 0.75 : 1);
+        image.data.set(abs(z - 4) < 0.1 ? [226, 45, 48, 255] : [v, v, v, 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h3 id="243-stochastic-domain-repetition">2.4.3. Stochastic Domain Repetition</h3>
+<p>Any noise source needs to be synthetic / very weakly random such that it can be inverted, for the same reason we have to ‘unfold’ the linear or radial structures above. For this reason, fibonacci patterns and LCGs / modified LCG schemes can be helpful - they look random to the eye but are tractably invertible.</p>
+<div>
+$$
+\begin{array}{l|l}
+& \lVert p \rVert \le R, \quad p = d\,r - c, \quad \left\lvert \dfrac{p \cdot w}{s} - m_k \right\rvert \le \dfrac{t_k}{2}, \quad k \in \mathbb{Z} \\[10pt]
+& \lVert w \rVert = 1, \quad 0 < t_{min} \le t_k \le t_{max} < \lambda \le 1 \\[6pt]
+\hline
+\text{Noise} & t_k = t_{min} + (t_{max} - t_{min})\,\dfrac{g(k)}{M} \\[10pt]
+& m_k = k + (\lambda - t_k) \left( \dfrac{g(g(k))}{M} - \dfrac{1}{2} \right) \\[12pt]
+& g(n) = n\,(a\,n + b) \bmod M, \quad M = 2^{32}, \quad a \text{ even}, \quad b \text{ odd} \\[6pt]
+\hline
+\text{Distance} & d = \begin{cases} d^- & \lvert e - m_k \rvert \le \dfrac{t_k}{2} \\[8pt] \dfrac{s\,f_j + c \cdot w}{r \cdot w} & \text{otherwise, if} \le d^+ \end{cases} \\[20pt]
+& d^\pm = c \cdot r \pm \sqrt{(c \cdot r)^2 - c \cdot c + R^2} \\[8pt]
+& e = \dfrac{(d^-\,r - c) \cdot w}{s}, \quad k = \lfloor e \rceil, \quad j = \begin{cases} k & \sigma e < \sigma f_k \\[4pt] k + \sigma & \sigma e \ge \sigma f_k \end{cases} \\[14pt]
+& f_i = m_i - \dfrac{\sigma\,t_i}{2}, \quad \sigma = \operatorname{sgn}(r \cdot w) \\[10pt]
+\hline
+\text{Normal} & n = \begin{cases} \dfrac{d\,r - c}{R} & d = d^- \\[8pt] -\sigma\,w & d > d^- \end{cases}
+\end{array}
+$$
+</div>
+<div class="slice-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="A gray sphere cut into parallel slices of uneven thickness, with uneven gaps between them. It turns with the pointer and has a thin red line around its middle." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas');
+  const rest = [-0.7738, -0.1896]; // the same axis as the straight row at rest, while the pointer is elsewhere
+  let light = rest, target = rest, draw = () => {};
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = Math.max(1, Math.round(canvas.clientWidth * k)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const code = `
+struct U { size: vec2f, light: vec2f };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// a quadratic LCG: it looks random, and it gives every whole number its own value
+fn lcg(n: u32) -> u32 { return n * (2654435768u * n + 2891336453u); }
+fn unit(n: u32) -> f32 { return f32(n >> 8u) / 16777216.0; }
+// where slice k starts and ends. it stays inside its own cell, from k - 1/2 to k + 1/2
+fn slice(k: f32) -> vec2f {
+  let n = lcg(bitcast<u32>(i32(k)) + 7u);
+  let thick = 0.25 + 0.55 * unit(n);
+  let middle = k + (0.9 - thick) * (unit(lcg(n)) - 0.5);
+  return middle + vec2f(-0.5, 0.5) * thick;
+}
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+// the color at the point p, seen along r, where the surface has normal n and l is the direction of the light
+fn surface(p: vec3f, n: vec3f, r: vec3f, l: vec3f, pixel: f32, least: f32) -> vec3f {
+  // the gaps get darker towards the middle of the sphere. on its outside, dot(p, p) is 1
+  let color = (0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(dot(n, l), 0.0)) * dot(p, p) * dot(p, p);
+  // rings: the rounded distance to one point of the sphere, odd ones darker, each tinted its own random amount of red
+  let o = p - vec3f(0.0, 1.0, 0.0);
+  let far = length(o);
+  let wide = spread(o / max(far, 1e-4), n, r, pixel, least);
+  let stripe = round(far / 0.1);
+  var tint = vec4f(0.0);
+  for (var i = -1.0; i < 2.0; i += 1.0) { // the average of this ring and the ones next to it
+    let k = stripe + i;
+    let dark = 0.75 * mix(vec3f(1.0), vec3f(1.0, 0.2, 0.21), unit(lcg(u32(max(k, 0.0)) + 20u)));
+    tint += within(far / 0.1, wide / 0.1, k - 0.5, k + 0.5) * vec4f(select(dark, vec3f(1.0), abs(k) % 2.0 == 0.0), 1.0);
+  }
+  // the red line is its great circle
+  return mix(color * tint.rgb / tint.a, vec3f(226.0, 45.0, 48.0) / 255.0, within(far, wide, 1.41421356 - 0.007, 1.41421356 + 0.007));
+}
+fn shade(at: vec2f) -> vec3f {
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -6.0);
+  let ray = normalize(v);
+  let angle = 2.0 / (u.size.y * length(v)); // the width of a pixel at distance 1
+  // the slices are stacked along z. y is where the rings start
+  let x = normalize(vec3f(u.light * 3.0 / 2.6, 1.0)); // the side where the cuts show is the front, which faces the pointer
+  let z = normalize(cross(x, vec3f(0.0, 1.0, 0.0)));
+  let T = mat3x3f(x, cross(z, x), z);
+  let c = vec3f(0.0, 0.0, -7.2) * T;
+  let r = ray * T;
+  // the whole sphere
+  let b = dot(c, r);
+  let q = c - b * r;
+  // if h < 0, the ray misses and the two distances are complex: b is where it comes closest, and sqrt(-h) gives the gap
+  let gap = length(q) - 1.0;
+  let cover = clamp(0.5 - gap / (b * angle), 0.0, 1.0);
+  if (cover == 0.0) { return vec3f(1.0); }
+  // what shows at the outline is the middle of the part that it covers
+  let close = min(1.0 + gap, 1.0 - 0.5 * cover * b * angle);
+  let d = b - sqrt(1.0 - close * close);
+  let pixel = d * angle;
+  let p = d * r - c;
+  let n = normalize(p);
+  let l = normalize(vec3f(u.light * 2.5, 2.5)) * T;
+  // the ray enters it at this height, counted in cells, and how much of the pixel enters a slice there
+  let size = 0.28;
+  let e = p.z / size;
+  let wide = spread(vec3f(0.0, 0.0, 1.0 / size), n, r, pixel, sqrt(pixel));
+  let k = round(e);
+  let here = slice(k);
+  let below = slice(k - 1.0);
+  let above = slice(k + 1.0);
+  let solid = within(e, wide, here.x, here.y) + within(e, wide, below.x, below.y) + within(e, wide, above.x, above.y);
+  var color = vec3f(1.0);
+  if (solid < 0.999) {
+    // the rest enters a gap, so the next thing in the way is the near face of the slice before or after it
+    let up = r.z > 0.0;
+    let after = e > (here.x + here.y) / 2.0;
+    let face = size * select(select(below.y, here.x, up), select(here.y, above.x, up), after);
+    let m = vec3f(0.0, 0.0, select(1.0, -1.0, up));
+    // where the ray reaches it, and how much of the pixel does so inside the sphere
+    let at = (face + c.z) / r.z;
+    let p = at * r - c;
+    let x = clamp(at, d, 2.0 * b - d);
+    var inside = cover;
+    if (dot(p, r) > 0.0) { inside = clamp(0.5 - (length(p) - 1.0) / spread(normalize(p), m, r, x * angle, 1e-3), 0.0, cover); }
+    // seen from its edge, the whole face is thinner than that: the ray crosses this much of it, times r.z
+    let side = (c.x * r.y - c.y * r.x) / length(r.xy);
+    inside = min(inside * (1.0 - solid), 2.0 * sqrt(max(1.0 - face * face - side * side, pixel)) * abs(r.z) / pixel);
+    color += inside * (surface(x * r - c, m, r, l, x * angle, 1e-3) - 1.0);
+  }
+  if (solid > 0.0) { color += min(solid, 1.0) * cover * (surface(n, n, r, l, pixel, sqrt(pixel)) - 1.0); }
+  return color;
+}
+@fragment fn fs(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  return vec4f(shade(at.xy), 1.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const pipeline = device.createRenderPipeline({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] } });
+    const buffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer } }] });
+    draw = () => {
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width, canvas.height, ...light]));
+      const encoder = device.createCommandEncoder();
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+      pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+      device.queue.submit([encoder.finish()]);
+    };
+  } else { // no WebGPU: the same formula, one pixel at a time
+    const context = canvas.getContext('2d');
+    const { sqrt, abs, hypot, max, round, imul } = Math;
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = v => { const m = hypot(...v); return v.map(a => a / m); };
+    const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    const lcg = n => imul(n, imul(2654435768, n) + 2891336453 | 0) >>> 0, part = n => (n >>> 8) / 2 ** 24;
+    const slice = k => { const n = lcg(k + 7), thick = 0.25 + 0.55 * part(n), middle = k + (0.9 - thick) * (part(lcg(n)) - 0.5); return [middle - thick / 2, middle + thick / 2]; };
+    draw = () => {
+      const w = canvas.width, H = canvas.height, image = context.createImageData(w, H);
+      const X = unit([...light.map(v => v * 3 / 2.6), 1]), Z = unit(cross(X, [0, 1, 0])), T = [X, cross(Z, X), Z], c = T.map(a => -7.2 * a[2]), l = T.map(a => dot(a, unit([...light.map(v => v * 2.5), 2.5])));
+      for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < w; x++, i += 4) {
+        const ray = unit([(2 * x + 1 - w) / H, (H - 2 * y - 1) / H, -6]), r = T.map(a => dot(a, ray)), b = dot(c, r), h = b * b - dot(c, c) + 1;
+        image.data.set([255, 255, 255, 255], i);
+        if (h < 0) continue;
+        let d = b - sqrt(h), n = r.map((v, j) => d * v - c[j]);
+        const e = n[2] / 0.28, k = round(e), here = slice(k);
+        if (e < here[0] || e > here[1]) {
+          const side = r[2] > 0 ? 1 : -1, ahead = (side > 0 ? e < here[0] : e > here[1]) ? here : slice(k + side);
+          d = (ahead[side > 0 ? 0 : 1] * 0.28 + c[2]) / r[2];
+          if (!(d <= b + sqrt(h))) continue;
+          n = [0, 0, -side];
+        }
+        const p = r.map((v, j) => d * v - c[j]), far = hypot(p[0], p[1] - 1, p[2]), v = 255 * dot(p, p) ** 2 * (0.15 - 0.35 * dot(n, r) + 0.4 * max(0, dot(n, l))), stripe = round(far / 0.1), dark = stripe % 2, t = dark * part(lcg(stripe + 20)), g = v * (dark ? 0.75 : 1);
+        image.data.set(abs(far - Math.SQRT2) < 0.007 ? [226, 45, 48, 255] : [g, g * (1 - 0.8 * t), g * (1 - 0.79 * t), 255], i);
+      }
+      context.putImageData(image, 0, 0);
+    };
+  }
+  let queued = false;
+  const redraw = () => { if (!queued) { queued = true; requestAnimationFrame(() => {
+    queued = false;
+    const far = Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002;
+    light = far ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+    draw();
+    if (far) redraw();
+  }); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(); target = [(2 * (e.clientX - b.left) - b.width) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+<h2 id="25-symbolic-anti-aliasing">2.5. Symbolic Anti-Aliasing</h2>
+<p>The analytic halo-effects introduced by the complex distance solutions may be utilized for a cheap and good anti-aliasing, which is done in the demos on this page. Basically, each ray in a single step can compute how close it got to the object in question along its path; we can utilize this to elide aliasing.</p>
+<div>
+$$
+\begin{array}{l|l}
+& C = \alpha\,C_{front} + (1 - \alpha)\,C_{behind}, \quad \alpha = \operatorname{clamp} \left( \dfrac{1}{2} - \dfrac{g}{\varepsilon\,d_0} \right) \\[10pt]
+& \varepsilon = \dfrac{2}{H\,\lVert v \rVert}, \quad r = \dfrac{v}{\lVert v \rVert}, \quad v = (x,\ y,\ -\ell), \quad \lvert y \rvert \le 1 \\[10pt]
+\hline
+\text{Distance} & d_0 = \operatorname{argmin} f(d\,r) = \begin{cases} \operatorname{Re} d^\pm & f \text{ smooth} \\[4pt] d \quad \text{where} \quad f_1 = f_2 & f = \max(f_1,\ f_2) \end{cases} \\[14pt]
+\hline
+\text{Gap} & g = \dfrac{f(d_0\,r)}{\lVert n \rVert} \\[10pt]
+\hline
+\text{Normal} & n = \begin{cases} \nabla f & f \text{ smooth} \\[6pt] \dfrac{f_2'\,\nabla f_1 - f_1'\,\nabla f_2}{f_2' - f_1'} & f = \max(f_1,\ f_2), \quad f_i' = \nabla f_i \cdot r \end{cases}
+\end{array}
+$$
+</div>
+<h1 id="3-case-studies">3. Case Studies</h1>
+<h2 id="31-motor-stator-model-with-ball-bearings">3.1. Motor-Stator Model with Ball Bearings</h2>
+<div>
+$$
+\begin{array}{l|l}
+& \bigcup\limits_{i=1}^{2} \left\{ a_i \le \lVert p_\perp \rVert \le b_i,\ \lvert p_\parallel \rvert \le h \right\} \cup \bigcup\limits_{k \in \mathbb{Z}} \left\{ \lVert d\,r - c_k \rVert \le R \right\} \\[10pt]
+& p = d\,r - c, \quad c_k = c + u \cos \dfrac{2\pi k}{N} + v \sin \dfrac{2\pi k}{N}, \quad u_\parallel = v_\parallel = 0 \\[10pt]
+\hline
+\text{Distance} & d = \min \left( d_1,\ d_2,\ \min\limits_{k \in K} d_k \right) \\[10pt]
+& d_i = \begin{cases} e_i & e_i \notin \left( \rho_{a_i}^-,\ \rho_{a_i}^+ \right) \\[6pt] \rho_{a_i}^+ & \text{otherwise, if} \le z^+ \end{cases} \\[16pt]
+& e_i = \max \left( \rho_{b_i}^-,\ z^- \right) \quad \text{if} \quad e_i \le \min \left( \rho_{b_i}^+,\ z^+ \right) \\[8pt]
+& \rho_x^\pm = \dfrac{c_\perp \cdot r_\perp \pm \sqrt{(c_\perp \cdot r_\perp)^2 - (r_\perp \cdot r_\perp)(c_\perp \cdot c_\perp - x^2)}}{r_\perp \cdot r_\perp} \\[12pt]
+& z^\pm = \dfrac{c_\parallel}{r_\parallel} \pm \dfrac{h}{\lvert r_\parallel \rvert} \\[10pt]
+& d_k = c_k \cdot r - \sqrt{(c_k \cdot r)^2 - c_k \cdot c_k + R^2}, \quad K \text{ from 2.4.2} \\[6pt]
+\hline
+\text{Normal} & n = \begin{cases} \dfrac{p_\perp}{b_i} & d = \rho_{b_i}^- \\[8pt] -\dfrac{p_\perp}{a_i} & d = \rho_{a_i}^+ \\[8pt] -\operatorname{sgn}(r_\parallel)\,e_\parallel & d = z^- \\[6pt] \dfrac{d\,r - c_k}{R} & d = d_k \end{cases}
+\end{array}
+$$
+</div>
+<div class="bearing-demo" style="margin-bottom:1.25rem">
+<canvas role="img" aria-label="Two identical gray ball bearings side by side, which turn to face the pointer while their outer rings turn and their balls roll around. The left one is drawn in closed form, and the right one is marched." style="display:block;width:100%;aspect-ratio:680/260;margin:0;touch-action:pan-y"></canvas>
+<div style="display:flex;text-align:center;font-size:.875rem;line-height:1.5"><div style="flex:1">Closed form<br><span></span></div><div style="flex:1">Marched<br><span></span></div></div>
+<script>
+(async () => {
+  const root = document.currentScript.parentElement, canvas = root.querySelector('canvas'), notes = root.querySelectorAll('span');
+  const rest = [-0.5804, -0.1422]; // the same axis as the other demos at rest, while the pointer is elsewhere
+  let light = rest, target = rest, gone = 0, rolls = false, draw = () => {}, time = () => {}; // gone is the angle that the balls have gone around
+  const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = 2 * Math.max(1, Math.round(canvas.clientWidth * k / 2)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
+  const ms = v => Number(v.toPrecision(2)) + ' ms';
+  const code = `
+// roll is the cosine and sine of how far the balls have gone around, and spin is the same for how far each of them has turned.
+// they come from the CPU, because the GPU's own cosine is too rough for a rotation.
+// ahead is the angle that the outer ring has turned further than the balls
+struct U { size: vec2f, light: vec2f, roll: vec2f, spin: vec2f, ahead: f32 };
+@group(0) @binding(0) var<uniform> u: U;
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i & 1u) * 4.0 - 1.0, f32(i >> 1u) * 4.0 - 1.0, 0.0, 1.0);
+}
+// the radii of the inner ring, the outer ring, and the circle of the balls' centers, all around the z axis
+const rings = array(vec2f(0.45, 0.7), vec2f(1.0, 1.25));
+const turn = 0.85;
+const h = 0.28; // half the width of the bearing
+const N = 10.0;
+const R = 0.19; // the balls sink a little into the rings
+const tau = 6.28318531;
+// how much a value with slope g changes across one pixel, on a surface with normal n.
+// least limits how steep the view gets, as a curved surface bends away within a pixel
+fn spread(g: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  return max(pixel * length(g - n * dot(g, r) / min(dot(n, r), -least)), 1e-3);
+}
+// how much of 0 to s lies in the odd, darker rings
+fn odd(s: f32) -> f32 { return floor((s + 0.5) / 2.0) + clamp(fract((s + 0.5) / 2.0) * 2.0 - 1.0, 0.0, 1.0); }
+// how much of s - w / 2 to s + w / 2 is between a and b
+fn within(s: f32, w: f32, a: f32, b: f32) -> f32 { return max(min(s + w / 2.0, b) - max(s - w / 2.0, a), 0.0) / w; }
+struct View { r: vec3f, c: vec3f, angle: f32 };
+// the ray and the center of the bearing, in the axes of the bearing, which faces the pointer.
+// x and y go around with the balls
+fn view(at: vec2f) -> View {
+  let v = vec3f((2.0 * at - u.size) / u.size.y * vec2f(1.0, -1.0), -2.6);
+  let z = normalize(vec3f(u.light * 4.0 / 2.6, 1.0));
+  let x = normalize(vec3f(z.z, 0.0, -z.x));
+  let y = cross(z, x);
+  let T = mat3x3f(x * u.roll.x + y * u.roll.y, y * u.roll.x - x * u.roll.y, z);
+  let r = normalize(v) * T;
+  return View(select(r, vec3f(1e-5), abs(r) < vec3f(1e-5)), vec3f(0.0, 0.0, -4.0) * T, 2.0 / (u.size.y * length(v)));
+}
+var<private> lined: bool; // whether the red line may touch this pixel. without anti-aliasing, a pixel counts as 100 times smaller than it is
+// the color at the point o with normal n. s counts the rings, and line is how far it is from the red line. gs and gl are their slopes.
+// where there are no rings, piece is how much of the pixel is dark, and otherwise it is -1
+fn paint(n: vec3f, r: vec3f, pixel: f32, least: f32, s: f32, gs: vec3f, line: f32, gl: vec3f, half: f32, piece: f32) -> vec3f {
+  let color = 0.15 + 0.35 * max(dot(n, -r), 0.0) + 0.4 * max(n.z, 0.0);
+  let w = spread(gs, n, r, pixel, least);
+  let dark = (odd(s + w / 2.0) - odd(s - w / 2.0)) / w;
+  let gray = color * (1.0 - 0.25 * select(piece, dark, piece < 0.0));
+  let wide = spread(gl, n, r, pixel, least);
+  lined = abs(line) < half + 100.0 * wide;
+  return mix(vec3f(gray), vec3f(226.0, 45.0, 48.0) / 255.0, within(line, wide, -half, half));
+}
+const size = 0.0625; // the width of a ring
+const pieces = 12.0;
+const up = vec3f(0.0, 0.0, 1.0);
+// the outer ring has light and dark pieces in place of rings, so that you can see it turn
+fn pieced(o: vec3f, n: vec3f, r: vec3f, pixel: f32, least: f32) -> f32 {
+  if (length(o.xy) < turn) { return -1.0; }
+  let s = (atan2(o.y, o.x) - u.ahead) * pieces / tau;
+  let w = spread(vec3f(-o.y, o.x, 0.0) / dot(o.xy, o.xy) * pieces / tau, n, r, pixel, least);
+  return (odd(s + w / 2.0) - odd(s - w / 2.0)) / w;
+}
+fn end(o: vec3f, r: vec3f, pixel: f32) -> vec3f {
+  let n = vec3f(0.0, 0.0, -sign(r.z));
+  return paint(n, r, pixel, 1e-3, length(o.xy) / size, vec3f(normalize(o.xy), 0.0) / size, 1.0, up, 0.0, pieced(o, n, r, pixel, 1e-3));
+}
+fn side(o: vec3f, a: f32, out: f32, r: vec3f, pixel: f32) -> vec3f { // out is 1 on the outside of a ring, and -1 inside its hole
+  let n = vec3f(out * normalize(o.xy), 0.0);
+  return paint(n, r, pixel, 0.03, (a + out * (h - o.z)) / size, up / size, o.z, up, 0.012, pieced(o, n, r, pixel, 0.03));
+}
+fn ball(n: vec3f, r: vec3f, pixel: f32) -> vec3f {
+  let axis = vec3f(u.spin, 0.0);
+  let x = dot(n, axis);
+  let y = acos(clamp(x, -1.0, 1.0)) * 16.0 / tau;
+  let slope = n * x - axis;
+  let g = slope / max(length(slope), 1e-4) * 16.0 / tau / R;
+  return paint(n, r, pixel, sqrt(pixel), y, g, y - 4.0, g, 0.1, -1.0);
+}
+// closed form, with anti-aliasing
+// a part of the surface: where it is, how much of the pixel it covers, its normal, and what it is: 0 or 1 for a ring, or 2 for a ball.
+// on a ring, edge is how much of it is the flat end, and round is where the round side is, and its radius, which is negative in the hole
+struct Part { at: f32, cover: f32, n: vec3f, what: i32, edge: f32, round: vec2f };
+// how fast the distance to a surface changes from ray to ray. way is -1 where the ray enters, and 1 where it leaves
+fn drift(n: vec3f, r: vec3f, way: f32, least: f32) -> vec3f { return n * way / max(way * dot(n, r), least); }
+// how much of the pixel is where the distance x is less than y, when their difference changes this fast
+fn before(x: f32, y: f32, fast: vec3f, angle: f32) -> f32 { return clamp(0.5 + (y - x) / max(min(x, y) * angle * length(fast), 1e-6), 0.0, 1.0); }
+// how much of the pixel is inside a circle of radius a around the axis, at the point o on a flat end, and which way the edge of that circle faces
+struct Disc { cover: f32, out: vec3f };
+fn disc(o: vec3f, a: f32, r: vec3f, pixel: f32) -> Disc {
+  let m = length(o.xy);
+  let slope = vec3f(o.xy / m, 0.0) - vec3f(0.0, 0.0, dot(o.xy / m, r.xy) / (sign(r.z) * max(abs(r.z), 1e-4)));
+  return Disc(clamp(0.5 + (a - m) / max(pixel * length(slope), 1e-6), 0.0, 1.0), normalize(slope));
+}
+// how much of the pixel is inside both. it depends on whether their edges face the same way, across each other, or opposite ways
+fn both(a: Disc, b: Disc) -> f32 {
+  let way = dot(a.out, b.out);
+  return mix(a.cover * b.cover, select(max(a.cover + b.cover - 1.0, 0.0), min(a.cover, b.cover), way > 0.0), abs(way));
+}
+@fragment fn closed(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let eye = view(at.xy % u.size);
+  let r = eye.r;
+  let c = eye.c;
+  let angle = eye.angle;
+  let cr = dot(c, r);
+  let pixel = cr * angle;
+  let around = length(vec2f(rings[1].y, h)) + pixel;
+  if (dot(c, c) - cr * cr > around * around) { return vec4f(1.0); }
+  var parts: array<Part, 12>;
+  var count = 0;
+  var empty = 1.0; // how much of the pixel shows the background
+  // the rings: a cylinder with a smaller one cut out of it. where the ray misses a cylinder, its two distances are complex
+  let k = dot(r.xy, r.xy);
+  let middle = dot(c.xy, r.xy) / k;
+  let q0 = middle * r.xy - c.xy;
+  let least = 0.03;
+  let face = vec3f(0.0, 0.0, -sign(r.z));
+  let low = (c.z - sign(r.z) * h) / r.z;
+  let high = (c.z + sign(r.z) * h) / r.z;
+  let level = drift(face, r, -1.0, 1e-4);
+  for (var i = 0; i < 2; i++) {
+    let R2 = rings[i] * rings[i];
+    let H = (R2 - dot(q0, q0)) / k;
+    let cover = clamp(0.5 - (length(q0) - rings[i].y) / (max(middle, 1e-3) * angle), 0.0, 1.0);
+    if (cover == 0.0) { continue; }
+    let root = sqrt(max(H, vec2f(0.0)));
+    let b1 = middle - root.y;
+    let b2 = middle + root.y;
+    // the two flat ends, and the two ends of the hole. on the cylinder, low and high are less than b2
+    let p = low * r - c;
+    let q = high * r - c;
+    let near = clamp(low, 0.0, b2) * angle;
+    let far = clamp(high, 0.0, b2) * angle;
+    let end1 = disc(p, rings[i].y, r, near);
+    let end2 = disc(q, rings[i].y, r, far);
+    let hole1 = disc(p, rings[i].x, r, near);
+    let hole2 = disc(q, rings[i].x, r, far);
+    // the outline is the round side's where the ray comes closest to the axis between the ends, and the ends' elsewhere
+    let whole = select(end1.cover + end2.cover - both(end1, end2), cover, low < middle && middle < high);
+    let front = whole - hole1.cover;
+    if (front > 0.0) {
+      let a = clamp(b1, low, high);
+      parts[count] = Part(a, front, select(vec3f(normalize((a * r - c).xy), 0.0), face, low > b1), i, clamp((end1.cover - hole1.cover) / front, 0.0, 1.0), vec2f(a, rings[i].y));
+      count++;
+    }
+    let back = hole1.cover - both(hole1, hole2);
+    if (back > 0.0) {
+      let a = clamp(middle + root.x, low, high);
+      parts[count] = Part(a, back, vec3f(-normalize((a * r - c).xy), 0.0), i, 0.0, vec2f(a, -rings[i].x));
+      count++;
+    }
+    empty *= max(1.0 - front - back, 0.0);
+  }
+  // the balls: radial repetition, if the ray gets to the space between the rings
+  let wide = R + 5.0 * angle; // a pixel more, to find the balls that only touch this one
+  let reach = turn + wide;
+  let start = max((c.z - sign(r.z) * wide) / r.z, middle - sqrt(max(reach * reach - dot(q0, q0), 0.0) / k));
+  let to = min((c.z + sign(r.z) * wide) / r.z, middle + sqrt(max(reach * reach - dot(q0, q0), 0.0) / k));
+  var hidden = to < start;
+  for (var i = 0; i < count; i++) { hidden = hidden || (parts[i].cover == 1.0 && parts[i].at < start - 9.0 * pixel); }
+  if (!hidden) {
+  let ru = turn * r.x;
+  let rv = turn * r.y;
+  let mm = ru * ru + rv * rv;
+  let m = sqrt(mm);
+  let p = turn * (ru * c.x + rv * c.y) / m - cr * m;
+  let q = turn * (ru * c.y - rv * c.x) / m;
+  let g = dot(c, c) - cr * cr + turn * turn - wide * wide;
+  // the angles where the circle of centers is exactly that far from the ray: a parabola meets a unit circle there,
+  // and the largest root of j^3 + Bj^2 + Hj + mmqq = 0 turns the parabola into two straight lines
+  let B = g + mm;
+  let H = g * mm + p * p + q * q;
+  let P = H - B * B / 3.0;
+  let Q = 2.0 * B * B * B / 27.0 - B * H / 3.0 + mm * q * q;
+  let D = Q * Q / 4.0 + P * P * P / 27.0;
+  var j = -B / 3.0;
+  if (D >= 0.0) {
+    let t = -select(-1.0, 1.0, Q > 0.0) * pow(abs(Q) / 2.0 + sqrt(D) + 1e-20, 1.0 / 3.0);
+    j += t - P / (3.0 * t);
+  } else {
+    j += 2.0 * sqrt(-P / 3.0) * cos(acos(clamp(1.5 * Q / P * sqrt(-3.0 / P), -1.0, 1.0)) / 3.0);
+  }
+  j = clamp(-mm * q * q / (H + j * (B + j)), -mm, 0.0); // the same root, from the product of all three: more accurate when it is small
+  let b = sqrt(-j);
+  // pa = p / a and qb = q / b, written so that neither divides one tiny number by another
+  let pa = select(-1.0, 1.0, p >= 0.0) * select(abs(p) / sqrt(max(mm + j, 1e-20)), sqrt(max(-j - g - q * q / min(j, -1e-20), 0.0)), mm + j < 0.01 * mm);
+  let qb = select(-1.0, 1.0, q >= 0.0) * sqrt(max(g + j + pa * pa, 0.0));
+  let a = select(sqrt(max(mm + j, 0.0)), abs(p) / max(abs(pa), 1e-10), mm + j < 0.01 * mm);
+  // how far each line is from the center, times m. the smaller one comes from their product, again for accuracy
+  let same = select(1.0, -1.0, pa * qb < 0.0);
+  let large = pa + same * qb;
+  let small = -(g + j) / large;
+  var known = 0u;
+  for (var i = 0; i < 4; i++) {
+    let s = f32(i & 1) * 2.0 - 1.0;
+    let e = select(small, large, s == same) / m;
+    if (abs(e) > 1.1) { continue; } // a little slack for rounding: each ball gets its own exact test below
+    let t = atan2(rv * a - s * b * ru, ru * a + s * b * rv) + (f32(i >> 1u) * 2.0 - 1.0) * acos(clamp(e, -1.0, 1.0));
+    for (var j = -1; j < 3; j++) { // the two balls on both sides of that angle
+      let n = floor(t * N / tau) + f32(j);
+      let index = u32(n - N * floor(n / N));
+      if ((known & (1u << index)) != 0u) { continue; }
+      known |= 1u << index;
+      let ck = c + turn * vec3f(cos(f32(index) * tau / N), sin(f32(index) * tau / N), 0.0);
+      let z = dot(ck, r);
+      let h = z * z - dot(ck, ck) + R * R;
+      let d = z - sqrt(max(h, 0.0));
+      let cover = clamp(0.5 - (sqrt(max(R * R - h, 0.0)) - R) / (d * angle), 0.0, 1.0);
+      if (cover > 0.0 && count < 12) {
+        let n = normalize(d * r - ck);
+        parts[count] = Part(d, cover, n, 2, 0.0, vec2f(0.0));
+        count++;
+        empty *= 1.0 - cover;
+      }
+    }
+  }
+  }
+  // each part shows where nothing else is in front of it. the two parts of a ring are next to each other, so neither hides the other
+  var sum = vec4f(0.0);
+  for (var i = 0; i < count; i++) {
+    let x = parts[i];
+    var share = x.cover;
+    for (var j = 0; j < count; j++) {
+      if (select(x.what != parts[j].what, i != j, x.what == 2)) { share *= 1.0 - parts[j].cover * before(parts[j].at, x.at, drift(x.n, r, -1.0, least) - drift(parts[j].n, r, -1.0, least), angle); }
+    }
+    if (share < 0.002) { continue; }
+    var color = vec3f(0.0);
+    if (x.what == 2) { color = ball(x.n, r, pixel); } else {
+      if (x.edge > 0.0) { color = x.edge * end(low * r - c, r, pixel); }
+      if (x.edge < 1.0) { color += (1.0 - x.edge) * side(x.round.x * r - c, abs(x.round.y), sign(x.round.y), r, pixel); }
+    }
+    sum += share * vec4f(color, 1.0);
+  }
+  return vec4f(mix(sum.rgb / max(sum.a, 1e-6), vec3f(1.0), select(empty, 1.0, sum.a < 1e-6)), 1.0);
+}
+// closed form, without anti-aliasing
+struct Near { d: f32, n: vec3f, color: u32, a: f32 };
+fn hole(k: f32, m: f32, cc: f32, s: vec2f, ab: vec2f) -> vec2f { // the distance, and which surface: 0 end, 1 outside, -1 inside
+  let H = m * m - k * (vec2f(cc) - ab * ab);
+  if (H.y < 0.0) { return vec2f(1e9, 0.0); }
+  let root = sqrt(max(H, vec2f(0.0))) / k;
+  let b = m / k;
+  let first = b - root.y;
+  let last = min(s.y, b + root.y);
+  let d = max(s.x, first);
+  if (d > last) { return vec2f(1e9, 0.0); }
+  if (H.x > 0.0 && d > b - root.x && d < b + root.x) { return select(vec2f(1e9, 0.0), vec2f(b + root.x, -1.0), b + root.x < last); }
+  return vec2f(d, select(1.0, 0.0, s.x > first));
+}
+@fragment fn single(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let eye = view(at.xy % u.size);
+  let r = eye.r;
+  let c = eye.c;
+  let angle = eye.angle;
+  let cr = dot(c, r);
+  let around = length(vec2f(rings[1].y, h));
+  if (dot(c, c) - cr * cr > around * around) { return vec4f(1.0); }
+  let k = dot(r.xy, r.xy);
+  let M = dot(c.xy, r.xy);
+  let cc = dot(c.xy, c.xy);
+  let s = (vec2f(c.z) + vec2f(-h, h) * sign(r.z)) / r.z;
+  let A = hole(k, M, cc, s, rings[0]);
+  let B = hole(k, M, cc, s, rings[1]);
+  var d = min(A.x, B.x);
+  var what = 0;
+  var center = vec3f(0.0);
+  // the balls, where the ray gets to their slab before that, between the rings
+  let sb = (vec2f(c.z) + vec2f(-R, R) * sign(r.z)) / r.z;
+  let H = M * M - k * (cc - 1.04 * 1.04);
+  let w0 = max(sb.x, (M - sqrt(max(H, 0.0))) / k);
+  let w1 = min(sb.y, (M + sqrt(max(H, 0.0))) / k);
+  if (H > 0.0 && w0 < w1 && w0 < d) {
+  let wide = R;
+  let ru = turn * r.x;
+  let rv = turn * r.y;
+  let mm = ru * ru + rv * rv;
+  let m = sqrt(mm);
+  let p = turn * (ru * c.x + rv * c.y) / m - cr * m;
+  let q = turn * (ru * c.y - rv * c.x) / m;
+  let g = dot(c, c) - cr * cr + turn * turn - wide * wide;
+  // the angles where the circle of centers is exactly that far from the ray: a parabola meets a unit circle there,
+  // and the largest root of j^3 + Bj^2 + Hj + mmqq = 0 turns the parabola into two straight lines
+  let B = g + mm;
+  let H = g * mm + p * p + q * q;
+  let P = H - B * B / 3.0;
+  let Q = 2.0 * B * B * B / 27.0 - B * H / 3.0 + mm * q * q;
+  let D = Q * Q / 4.0 + P * P * P / 27.0;
+  var j = -B / 3.0;
+  if (D >= 0.0) {
+    let t = -select(-1.0, 1.0, Q > 0.0) * pow(abs(Q) / 2.0 + sqrt(D) + 1e-20, 1.0 / 3.0);
+    j += t - P / (3.0 * t);
+  } else {
+    j += 2.0 * sqrt(-P / 3.0) * cos(acos(clamp(1.5 * Q / P * sqrt(-3.0 / P), -1.0, 1.0)) / 3.0);
+  }
+  j = clamp(-mm * q * q / (H + j * (B + j)), -mm, 0.0); // the same root, from the product of all three: more accurate when it is small
+  let b = sqrt(-j);
+  // pa = p / a and qb = q / b, written so that neither divides one tiny number by another
+  let pa = select(-1.0, 1.0, p >= 0.0) * select(abs(p) / sqrt(max(mm + j, 1e-20)), sqrt(max(-j - g - q * q / min(j, -1e-20), 0.0)), mm + j < 0.01 * mm);
+  let qb = select(-1.0, 1.0, q >= 0.0) * sqrt(max(g + j + pa * pa, 0.0));
+  let a = select(sqrt(max(mm + j, 0.0)), abs(p) / max(abs(pa), 1e-10), mm + j < 0.01 * mm);
+  // how far each line is from the center, times m. the smaller one comes from their product, again for accuracy
+  let same = select(1.0, -1.0, pa * qb < 0.0);
+  let large = pa + same * qb;
+  let small = -(g + j) / large;
+  for (var i = 0; i < 4; i++) {
+    let s = f32(i & 1) * 2.0 - 1.0;
+    let e = select(small, large, s == same) / m;
+    if (abs(e) > 1.1) { continue; }
+    let t = atan2(rv * a - s * b * ru, ru * a + s * b * rv) + (f32(i >> 1u) * 2.0 - 1.0) * acos(clamp(e, -1.0, 1.0));
+    for (var j = 0; j < 2; j++) {
+      let n = (floor(t * N / tau) + f32(j)) * tau / N;
+      let ck = c + turn * vec3f(cos(n), sin(n), 0.0);
+      let z = dot(ck, r);
+      let h = z * z - dot(ck, ck) + R * R;
+      if (h >= 0.0 && z - sqrt(h) < d) { d = z - sqrt(h); center = ck; what = 1; }
+    }
+  }
+  }
+  if (d > 1e8) { return vec4f(1.0); }
+  let o = d * r - c;
+  let pixel = d * angle * 0.01; // hard stripes
+  if (what == 1) { return vec4f(ball((d * r - center) / R, r, pixel), select(1.0, 0.5, lined)); }
+  let inner = A.x < B.x;
+  let t = select(B.y, A.y, inner);
+  if (t == 0.0) { return vec4f(end(o, r, pixel), select(1.0, 0.5, lined)); }
+  let ab = select(rings[1], rings[0], inner);
+  return vec4f(side(o, select(ab.x, ab.y, t > 0.0), t, r, pixel), select(1.0, 0.5, lined));
+}
+// marched
+fn annulus(o: vec3f, a: vec2f) -> f32 {
+  let q = abs(vec2f(length(o.xy) - (a.x + a.y) / 2.0, o.z)) - vec2f((a.y - a.x) / 2.0, h);
+  return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0);
+}
+fn nearest(o: vec3f) -> vec3f { // from the nearest ball's center
+  let t = round(atan2(o.y, o.x) * N / tau) * tau / N;
+  return o - turn * vec3f(cos(t), sin(t), 0.0);
+}
+fn scene(o: vec3f) -> f32 { return min(length(nearest(o)) - R, min(annulus(o, rings[0]), annulus(o, rings[1]))); }
+fn march(at: vec2f) -> vec3f {
+  let eye = view(at);
+  let r = eye.r;
+  let c = eye.c;
+  let cr = dot(c, r);
+  let around = length(vec2f(rings[1].y, h)) + cr * eye.angle;
+  let H = around * around - dot(c, c) + cr * cr;
+  if (H < 0.0) { return vec3f(1.0); }
+  var d = cr - sqrt(H);
+  let last = cr + sqrt(H);
+  var gap = 1e9; // the closest it comes, in pixels
+  var close = d;
+  for (var i = 0; i < 128 && d < last; i++) {
+    let f = scene(d * r - c);
+    if (f < gap * d * eye.angle) { gap = f / (d * eye.angle); close = d; }
+    if (gap < 0.03) { break; }
+    d += f;
+  }
+  if (gap >= 0.03) { return vec3f(1.0); }
+  let o = close * r - c;
+  let pixel = close * eye.angle * 0.01;
+  let e = vec2f(1.0, -1.0) * 0.001;
+  let n = normalize(e.xyy * scene(o + e.xyy) + e.yyx * scene(o + e.yyx) + e.yxy * scene(o + e.yxy) + e.xxx * scene(o + e.xxx));
+  let q = nearest(o);
+  let f = vec3f(length(q) - R, annulus(o, rings[0]), annulus(o, rings[1]));
+  var color: vec3f;
+  if (f.x < min(f.y, f.z)) { color = ball(normalize(q), r, pixel); }
+  else if (abs(n.z) > 0.3) { color = end(o, r, pixel); }
+  else {
+    let a = select(rings[1], rings[0], f.y < f.z);
+    let out = dot(n.xy, o.xy) > 0.0;
+    color = side(o, select(a.x, a.y, out), select(-1.0, 1.0, out), r, pixel);
+  }
+  return color;
+}
+@fragment fn marched(@builtin(position) at: vec4f) -> @location(0) vec4f { return vec4f(march(at.xy % u.size), select(1.0, 0.5, lined)); }
+@group(0) @binding(1) var first: texture_2d<f32>; // the picture from the pass before: one ray per pixel and no anti-aliasing, or for fxaa, four at the edges
+@fragment fn keep(@builtin(position) at: vec4f) -> @location(0) vec4f { // keeps the pixels that look like the ones next to them, and leaves the edges open for a slower shader
+  let here = vec2i(at.xy % u.size);
+  let pixel = textureLoad(first, here, 0);
+  let color = pixel.rgb;
+  var change = vec3f(0.0);
+  for (var i = 0; i < 4; i++) {
+    let next = clamp(here + vec2i((i >> 1u) * 2 - 1) * vec2i(i & 1, 1 - (i & 1)), vec2i(0), vec2i(u.size) - 1);
+    change = max(change, abs(textureLoad(first, next, 0).rgb - color));
+  }
+  if (pixel.a < 0.9 || any(change >= vec3f(0.03))) { discard; } // the alpha marks where the red line is near, since one ray can miss it
+  return vec4f(color, 1.0);
+}
+@fragment fn sampled(@builtin(position) at: vec4f) -> @location(0) vec4f { // four rays per pixel
+  var sum = vec3f(0.0);
+  for (var i = 0; i < 4; i++) { sum += march(at.xy % u.size + vec2f(f32(i & 1), f32(i >> 1u)) / 2.0 - 0.25); }
+  return vec4f(sum / 4.0, 1.0);
+}
+@group(0) @binding(2) var linear: sampler;
+fn luma(at: vec2f) -> f32 { return dot(textureSampleLevel(first, linear, at / u.size, 0.0).rgb, vec3f(0.299, 0.587, 0.114)); }
+@fragment fn fxaa(@builtin(position) at: vec4f) -> @location(0) vec4f { // finds the edge through this pixel, looks for both of its ends, and blends across it
+  let p = at.xy % u.size;
+  let color = textureSampleLevel(first, linear, p / u.size, 0.0);
+  let m = luma(p);
+  let n = luma(p + vec2f(0.0, -1.0));
+  let s = luma(p + vec2f(0.0, 1.0));
+  let w = luma(p + vec2f(-1.0, 0.0));
+  let e = luma(p + vec2f(1.0, 0.0));
+  let high = max(m, max(max(n, s), max(w, e)));
+  let range = high - min(m, min(min(n, s), min(w, e)));
+  if (range < max(0.0312, 0.125 * high)) { return color; }
+  let nw = luma(p + vec2f(-1.0, -1.0));
+  let ne = luma(p + vec2f(1.0, -1.0));
+  let sw = luma(p + vec2f(-1.0, 1.0));
+  let se = luma(p + vec2f(1.0, 1.0));
+  let bendy = abs(nw + sw - 2.0 * w) + 2.0 * abs(n + s - 2.0 * m) + abs(ne + se - 2.0 * e);
+  let bendx = abs(nw + ne - 2.0 * n) + 2.0 * abs(w + e - 2.0 * m) + abs(sw + se - 2.0 * s);
+  let level = bendy >= bendx; // whether the edge runs along x
+  let along = select(vec2f(0.0, 1.0), vec2f(1.0, 0.0), level);
+  let before = select(w, n, level);
+  let after = select(e, s, level);
+  // the edge is on the side where the brightness changes the most
+  let back = abs(before - m) >= abs(after - m);
+  let across = (1.0 - along) * select(1.0, -1.0, back);
+  let middle = (m + select(after, before, back)) / 2.0;
+  let limit = 0.25 * max(abs(before - m), abs(after - m));
+  // steps along the edge both ways until the brightness next to it changes
+  var steps = array(1.0, 1.0, 1.0, 1.0, 1.0, 1.5, 2.0, 2.0, 2.0, 2.0, 4.0, 8.0);
+  var far = vec2f(0.0);
+  var ends = vec2f(0.0);
+  for (var i = 0; i < 2; i++) {
+    for (var j = 0; j < 12 && abs(ends[i]) < limit; j++) {
+      far[i] += steps[j];
+      ends[i] = luma(p + across / 2.0 + along * select(far[i], -far[i], i == 0)) - middle;
+    }
+    if (limit == 0.0) { far[i] = 1.0; }
+  }
+  // the nearer end tells where the real edge crosses this pixel, unless this pixel is on its other side
+  let end = select(ends.y, ends.x, far.x < far.y);
+  let shift = select(0.0, 0.5 - min(far.x, far.y) / (far.x + far.y), (end < 0.0) != (m < middle));
+  // a pixel that stands out from all of its neighbors moves towards them
+  let mean = (2.0 * (n + s + w + e) + nw + ne + sw + se) / 12.0;
+  let alone = smoothstep(0.0, 1.0, abs(mean - m) / range);
+  return textureSampleLevel(first, linear, (p + across * max(shift, 0.75 * alone * alone)) / u.size, 0.0);
+}`;
+  const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
+  if (adapter) {
+    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    context.configure({ device, format });
+    const module = device.createShaderModule({ code });
+    const buffer = device.createBuffer({ size: 40, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+    const layout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }] });
+    const group = device.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer } }] });
+    const linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+    const layout2 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }, { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
+    const pipeline = (entryPoint, layout, face) => device.createRenderPipeline({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }), vertex: { module }, fragment: { module, entryPoint, targets: [{ format }] }, ...face && { depthStencil: { format: 'stencil8', stencilFront: face, stencilBack: face } } });
+    // the stencil is 1 where a pixel is kept, and 0 where the slower shader has to draw it
+    const keep = pipeline('keep', layout2, { passOp: 'replace' }), plain = name => ({ pipeline: pipeline(name, layout) });
+    const adaptive = (name, before) => ({ before, edges: true, pipeline: pipeline(name, layout2, { compare: 'not-equal' }) });
+    const single = plain('single'), marched = plain('marched'), closed = adaptive('closed', single), sampled = { before: adaptive('sampled', marched), pipeline: pipeline('fxaa', layout2) };
+    // draws one version into the left or the right half of a texture
+    const render = (encoder, texture, v, right = 0) => {
+      const size = [canvas.width / 2, canvas.height];
+      if (v.before) { // needs that picture first
+        if (v.first?.width !== size[0] || v.first.height !== size[1]) {
+          v.first = device.createTexture({ size, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+          v.group = device.createBindGroup({ layout: layout2, entries: [{ binding: 0, resource: { buffer } }, { binding: 1, resource: v.first.createView() }, { binding: 2, resource: linear }] });
+        }
+        if (v.edges && (v.stencil?.width !== texture.width || v.stencil.height !== texture.height)) v.stencil = device.createTexture({ size: [texture.width, texture.height], format: 'stencil8', usage: GPUTextureUsage.RENDER_ATTACHMENT });
+        render(encoder, v.first, v.before);
+      }
+      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: texture.createView(), loadOp: right ? 'load' : 'clear', storeOp: 'store' }], ...v.edges && { depthStencilAttachment: { view: v.stencil.createView(), stencilLoadOp: 'clear', stencilStoreOp: 'discard' } } });
+      pass.setViewport(right * size[0], 0, ...size, 0, 1); pass.setBindGroup(0, v.group || group);
+      if (v.edges) { pass.setStencilReference(1); pass.setPipeline(keep); pass.draw(3); }
+      pass.setPipeline(v.pipeline); pass.draw(3); pass.end();
+    };
+    rolls = true;
+    draw = () => {
+      // the inner ring stands still, and the outer one rolls the balls along. it touches them at 0.85 + 0.19 from the center
+      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width / 2, canvas.height, ...light, ...[gone, gone * (0.85 / 0.19 - 1)].flatMap(a => [Math.cos(a), Math.sin(a)]), gone * (2 * 0.85 / 1.04 - 1) % (2 * Math.PI), 0]));
+      const encoder = device.createCommandEncoder(), texture = context.getCurrentTexture();
+      render(encoder, texture, closed); render(encoder, texture, sampled, 1);
+      device.queue.submit([encoder.finish()]);
+      return device.queue.onSubmittedWorkDone();
+    };
+    // draws each version off screen, again and again until it takes long enough to measure
+    time = async () => {
+      const texture = device.createTexture({ size: [canvas.width / 2, canvas.height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT }), best = [];
+      for (const version of [closed, sampled, single, marched]) for (let n = 1, tries = 0; tries < 3;) {
+        const encoder = device.createCommandEncoder();
+        for (let i = 0; i < n; i++) render(encoder, texture, version);
+        await device.queue.onSubmittedWorkDone();
+        const start = performance.now();
+        device.queue.submit([encoder.finish()]);
+        await device.queue.onSubmittedWorkDone();
+        const t = performance.now() - start;
+        if (t < 20 && n < 512) { n *= 2; continue; }
+        if (!tries++) best.push(t / n); else best.push(Math.min(best.pop(), t / n));
+      }
+      texture.destroy();
+      notes[0].innerHTML = ms(best[0]) + ' with symbolic AA<br>' + ms(best[2]) + ' without'; notes[1].innerHTML = ms(best[1]) + ' with adaptive 2x SSAA + FXAA<br>' + ms(best[3]) + ' without';
+    };
+  } else { // no WebGPU: the same formulas, one pixel and one ray at a time, which is too slow to move the balls
+    const context = canvas.getContext('2d'), { sqrt, abs, acos, atan2, cos, sin, cbrt, floor, round, hypot, max, min, sign, PI } = Math, tau = 2 * PI;
+    const rings = [[0.45, 0.7], [1, 1.25]], turn = 0.85, h = 0.28, N = 10, R = 0.19, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = v => { const m = hypot(...v); return v.map(a => a / m); };
+    const pieced = (o, s) => hypot(o[0], o[1]) < turn ? round(s) : round(atan2(o[1], o[0]) * 6 / PI), paint = (n, r, s, red) => { const v = 255 * (0.15 + 0.35 * max(0, -dot(n, r)) + 0.4 * max(0, n[2])) * (round(s) % 2 ? 0.75 : 1); return red ? [226, 45, 48, 255] : [v, v, v, 255]; };
+    const end = (o, r) => paint([0, 0, -sign(r[2])], r, pieced(o, hypot(o[0], o[1]) / 0.0625), false);
+    const side = (o, r, a, out) => { const m = hypot(o[0], o[1]); return paint([out * o[0] / m, out * o[1] / m, 0], r, pieced(o, (a + out * (h - o[2])) / 0.0625), abs(o[2]) < 0.012); };
+    const ball = (n, r) => { const y = acos(max(-1, min(1, n[0]))) * 8 / PI; return paint(n, r, y, abs(y - 4) < 0.1); };
+    const white = [255, 255, 255, 255], at = t => [turn * cos(t), turn * sin(t), 0];
+    const solve = (r, c) => {
+      const cr = dot(c, r), cc = dot(c, c); if (cc - cr * cr > 1.25 * 1.25 + h * h) return white;
+      const k = r[0] * r[0] + r[1] * r[1], M = c[0] * r[0] + c[1] * r[1], c2 = c[0] * c[0] + c[1] * c[1], s0 = (c[2] - h * sign(r[2])) / r[2], s1 = (c[2] + h * sign(r[2])) / r[2];
+      let d = Infinity, color = () => white; const point = () => r.map((v, i) => d * v - c[i]);
+      for (const [a, b] of rings) {
+        const Hb = M * M - k * (c2 - b * b), Ha = M * M - k * (c2 - a * a); if (Hb < 0) continue;
+        const e = max(s0, (M - sqrt(Hb)) / k), last = min(s1, (M + sqrt(Hb)) / k); if (e > last) continue;
+        if (Ha > 0 && e > (M - sqrt(Ha)) / k && e < (M + sqrt(Ha)) / k) { const t = (M + sqrt(Ha)) / k; if (t < last && t < d) { d = t; color = () => side(point(), r, a, -1); } }
+        else if (e < d) { d = e; color = () => e === s0 ? end(point(), r) : side(point(), r, b, 1); }
+      }
+      const ru = turn * r[0], rv = turn * r[1], mm = ru * ru + rv * rv, m = sqrt(mm), p = turn * (ru * c[0] + rv * c[1]) / m - cr * m, q = turn * (ru * c[1] - rv * c[0]) / m, g = cc - cr * cr + turn * turn - R * R;
+      const B = g + mm, H = g * mm + p * p + q * q, P = H - B * B / 3, Q = 2 * B ** 3 / 27 - B * H / 3 + mm * q * q, D = Q * Q / 4 + P ** 3 / 27;
+      const j = min(0, max(-mm, (D >= 0 ? cbrt(-Q / 2 + sqrt(D)) + cbrt(-Q / 2 - sqrt(D)) : 2 * sqrt(-P / 3) * cos(acos(max(-1, min(1, 1.5 * Q / P * sqrt(-3 / P)))) / 3)) - B / 3));
+      const b = sqrt(-j), flip = mm + j < 0.01 * mm, pa = (p < 0 ? -1 : 1) * (flip ? sqrt(max(0, -(j + g + q * q / j))) : abs(p) / sqrt(mm + j)), qb = (q < 0 ? -1 : 1) * sqrt(max(0, g + j + pa * pa)), a = flip ? abs(p) / max(abs(pa), 1e-20) : sqrt(mm + j);
+      for (const s of [1, -1]) {
+        const e = (pa + s * qb) / m;
+        if (abs(e) <= 1) for (const w of [acos(e), -acos(e)]) for (const i of [0, 1]) {
+          const o = at((floor((atan2(rv, ru) + atan2(-s * b, a) + w) * N / tau) + i) * tau / N).map((v, i) => v + c[i]), n = dot(o, r), t = n - sqrt(n * n - dot(o, o) + R * R);
+          if (t < d) { d = t; color = () => ball(r.map((v, i) => (d * v - o[i]) / R), r); }
+        }
+      }
+      return color();
+    };
+    const box = (o, [a, b]) => { const x = abs(hypot(o[0], o[1]) - (a + b) / 2) - (b - a) / 2, y = abs(o[2]) - h; return hypot(max(x, 0), max(y, 0)) + min(max(x, y), 0); };
+    const nearest = o => { const t = at(round(atan2(o[1], o[0]) * N / tau) * tau / N); return o.map((v, i) => v - t[i]); };
+    const march = (r, c) => {
+      const cr = dot(c, r), H = 1.25 * 1.25 + h * h - dot(c, c) + cr * cr; if (H < 0) return white;
+      for (let d = cr - sqrt(H), i = 0; i < 128 && d < cr + sqrt(H); i++) {
+        const o = r.map((v, i) => d * v - c[i]), q = nearest(o), x = hypot(...q) - R, y = box(o, rings[0]), z = box(o, rings[1]), f = min(x, y, z);
+        if (f < 1e-4) {
+          if (x === f) return ball(unit(q), r);
+          const [a, b] = y === f ? rings[0] : rings[1], m = hypot(o[0], o[1]), edge = min(abs(m - a), abs(m - b));
+          return h - abs(o[2]) < edge ? end(o, r) : abs(m - b) < abs(m - a) ? side(o, r, b, 1) : side(o, r, a, -1);
+        }
+        d += f;
+      }
+      return white;
+    };
+    const half = (method, left) => {
+      const W = canvas.width / 2, S = canvas.height, image = context.createImageData(W, S), z = unit([...light.map(v => v * 4 / 2.6), 1]), x = unit([z[2], 0, -z[0]]), y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]];
+      const turned = v => [dot(v, x), dot(v, y), dot(v, z)].map(a => abs(a) < 1e-9 ? 1e-9 : a), c = turned([0, 0, -4]), start = performance.now();
+      for (let Y = 0, i = 0; Y < S; Y++) for (let X = 0; X < W; X++, i += 4) image.data.set(method(turned(unit([(2 * X + 1 - W) / S, (S - 2 * Y - 1) / S, -2.6])), c), i);
+      context.putImageData(image, left, 0); return performance.now() - start;
+    };
+    draw = () => { half(solve, 0); half(march, canvas.width / 2); };
+    time = () => { [solve, march].forEach((f, i) => { notes[i].textContent = ms(Math.min(...[0, 0, 0].map(() => half(f, i * canvas.width / 2)))) + ' with one ray, without WebGPU'; }); };
+  }
+  let queued = false, wanted = false, pending = 0, last = 0, seen = false, timed = 0; // the balls start once the times are measured
+  const far = () => Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002, moving = () => rolls && seen && timed === 2;
+  const frame = now => {
+    queued = false;
+    if (pending < 2) { // never more than two frames at once on the GPU
+      wanted = false;
+      light = far() ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
+      if (moving()) gone += 0.5 * Math.min(now - last, 100) / 1000;
+      last = now; pending++;
+      Promise.resolve(draw()).finally(() => pending--);
+    }
+    if (wanted || moving() || far()) redraw();
+  };
+  const redraw = () => { wanted = true; if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
+  new IntersectionObserver(all => {
+    seen = all[all.length - 1].isIntersecting;
+    if (seen && !timed) { timed = 1; setTimeout(async () => { try { await time(); } finally { timed = 2; redraw(); } }, 500); }
+    redraw();
+  }).observe(canvas);
+  canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(), w = b.width / 2, x = (e.clientX - b.left) % w; target = [(2 * x - w) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
+  for (const type of ['pointerleave', 'pointercancel']) canvas.addEventListener(type, () => { target = rest; redraw(); });
+})();
+</script>
+</div>
+
+		</div>
+	</article>
+</main>
+
+<div class="authorbox clearfix">
+	<figure class="authorbox__avatar">
+		<img alt="Alice Poteat avatar" src="/img/avatar.png" class="avatar" height="90" width="90">
+	</figure>
+	<div class="authorbox__header">
+		<span class="authorbox__name">About Alice Poteat</span>
+	</div>
+	<div class="authorbox__description">
+		software engineer and flawed human being
+	</div>
+</div>
+
+
+
+			</div>
+			<aside class="sidebar"><div class="widget-search widget">
+	<form class="widget-search__form" role="search" method="get" action="https://google.com/search">
+		<input class="widget-search__field" type="search" placeholder="Search…" value="" name="q" aria-label="Search…">
+		<input class="widget-search__submit" type="submit" value="Search">
+		<input type="hidden" name="sitesearch" value="https://code.lol/">
+	</form>
+</div>
+<div class="widget-recent widget">
+	<h4 class="widget__title">Recent Posts</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/closed-form-ray-tracing/">Closed-Form Ray Tracing</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
+			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-categories widget">
+	<h4 class="widget__title">Categories</h4>
+	<div class="widget__content">
+		<ul class="widget__list">
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/algorithms/">Algorithms</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/bioinformatics/">Bioinformatics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/mathematics/">Mathematics</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/programming/">Programming</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/simulation/">Simulation</a></li>
+			<li class="widget__item">
+				<a class="widget__link" href="/categories/typescript/">Typescript</a></li>
+		</ul>
+	</div>
+</div>
+<div class="widget-taglist widget">
+	<h4 class="widget__title">Tags</h4>
+	<div class="widget__content">
+		<a class="widget-taglist__link widget__link btn" href="/tags/ai/" title="Ai">Ai</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/algorithms/" title="Algorithms">Algorithms</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/architecture/" title="Architecture">Architecture</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/ast/" title="Ast">Ast</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/codemod/" title="Codemod">Codemod</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/curves/" title="Curves">Curves</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/cybersecurity/" title="Cybersecurity">Cybersecurity</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/demo/" title="Demo">Demo</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/design-patterns/" title="Design Patterns">Design Patterns</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/dijkstra/" title="Dijkstra">Dijkstra</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/efficiency/" title="Efficiency">Efficiency</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/extensibility/" title="Extensibility">Extensibility</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/factorization/" title="Factorization">Factorization</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/frontend/" title="Frontend">Frontend</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/functional-programming/" title="Functional Programming">Functional Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/javascript/" title="Javascript">Javascript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/lambda-calculus/" title="Lambda Calculus">Lambda Calculus</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/latex/" title="Latex">Latex</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/math/" title="Math">Math</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/mathematica/" title="Mathematica">Mathematica</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/meta/" title="Meta">Meta</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/number-theory/" title="Number-Theory">Number-Theory</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/parsing/" title="Parsing">Parsing</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/performance/" title="Performance">Performance</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/physics/" title="Physics">Physics</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/point-free/" title="Point-Free">Point-Free</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/programming/" title="Programming">Programming</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/regression/" title="Regression">Regression</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/safety/" title="Safety">Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/strings/" title="Strings">Strings</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/tuples/" title="Tuples">Tuples</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-safety/" title="Type Safety">Type Safety</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-guard/" title="Type-Guard">Type-Guard</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/type-system/" title="Type System">Type System</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/typescript/" title="Typescript">Typescript</a>
+		<a class="widget-taglist__link widget__link btn" href="/tags/wip/" title="Wip">Wip</a>
+	</div>
+</div>
+</aside>
+		</div>
+		<footer class="footer">
+	<div class="container footer__container flex">
+		
+		<div class="footer__copyright">
+			&copy; 2027 Codeless Code.
+			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
+		</div>
+	</div>
+</footer>
+	</div>
+<script async defer src="/js/menu.js"></script>
+
+<script type="text/x-mathjax-config">MathJax.Hub.Config({ "HTML-CSS": { availableFonts: [], webFont: "TeX" } });</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
+</body>
+</html>

@@ -1,31 +1,26 @@
 <?xml version="1.0" encoding="utf-8" standalone="yes"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-	<channel>
-		<title>Architecture on Codeless Code</title>
-		<link>https://code.lol/tags/architecture/</link>
-		<description>Recent content in Architecture on Codeless Code</description>
-		<generator>Hugo</generator>
-		<language>en-us</language>
-		
-		
-		
-		
-			<lastBuildDate>Wed, 05 Nov 2025 18:30:44 -0800</lastBuildDate>
-		
-			<atom:link href="https://code.lol/tags/architecture/index.xml" rel="self" type="application/rss+xml" />
-			<item>
-				<title>Declarative MVC via Jotai &amp; React</title>
-				<link>https://code.lol/post/programming/react-jotai-mvc/</link>
-				<pubDate>Wed, 05 Nov 2025 18:30:44 -0800</pubDate>
-				<guid>https://code.lol/post/programming/react-jotai-mvc/</guid>
-				<description>&lt;p&gt;React is a library for declaratively specifying user interfaces. Jotai is a&#xA;complementary library for declaratively modeling state in a monadic way. When&#xA;these are used purposefully, what arises is a very sane MVC architecture built&#xA;with &lt;a href=&#34;https://mcfunley.com/choose-boring-technology&#34;&gt;boring technology&lt;/a&gt; [1].&lt;/p&gt;</description>
-			</item>
-			<item>
-				<title>Towards a well-typed plugin architecture</title>
-				<link>https://code.lol/post/programming/plugin-architecture/</link>
-				<pubDate>Mon, 05 Sep 2022 12:03:54 -0700</pubDate>
-				<guid>https://code.lol/post/programming/plugin-architecture/</guid>
-				<description>&lt;p&gt;Designing a type-safe plugin system in TypeScript that maintains strong typing guarantees while allowing extensible functionality. Using discriminated unions and generic constraints, we can build plugin architectures where &lt;code&gt;registerPlugin&amp;lt;T extends Plugin&amp;gt;()&lt;/code&gt; enforces interface contracts at compile time. This approach enables dynamic feature extension while preserving full IDE support and preventing runtime type errors - useful for maintaining large-scale extensible applications.&lt;/p&gt;</description>
-			</item>
-	</channel>
+  <channel>
+    <title>Architecture on Codeless Code</title>
+    <link>https://code.lol/tags/architecture/</link>
+    <description>Recent content in Architecture on Codeless Code</description>
+    <generator>Hugo</generator>
+    <language>en-us</language>
+    <lastBuildDate>Wed, 05 Nov 2025 18:30:44 -0800</lastBuildDate>
+    <atom:link href="https://code.lol/tags/architecture/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Declarative MVC via Jotai &amp; React</title>
+      <link>https://code.lol/post/programming/react-jotai-mvc/</link>
+      <pubDate>Wed, 05 Nov 2025 18:30:44 -0800</pubDate>
+      <guid>https://code.lol/post/programming/react-jotai-mvc/</guid>
+      <description>&lt;p&gt;React is a library for declaratively specifying user interfaces. Jotai is a&#xA;complementary library for declaratively modeling state in a monadic way. When&#xA;these are used purposefully, what arises is a very sane MVC architecture built&#xA;with &lt;a href=&#34;https://mcfunley.com/choose-boring-technology&#34;&gt;boring technology&lt;/a&gt; [1].&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>Towards a well-typed plugin architecture</title>
+      <link>https://code.lol/post/programming/plugin-architecture/</link>
+      <pubDate>Mon, 05 Sep 2022 12:03:54 -0700</pubDate>
+      <guid>https://code.lol/post/programming/plugin-architecture/</guid>
+      <description>&lt;p&gt;Designing a type-safe plugin system in TypeScript that maintains strong typing guarantees while allowing extensible functionality. Using discriminated unions and generic constraints, we can build plugin architectures where &lt;code&gt;registerPlugin&amp;lt;T extends Plugin&amp;gt;()&lt;/code&gt; enforces interface contracts at compile time. This approach enables dynamic feature extension while preserving full IDE support and preventing runtime type errors - useful for maintaining large-scale extensible applications.&lt;/p&gt;</description>
+    </item>
+  </channel>
 </rss>

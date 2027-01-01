@@ -7,12 +7,12 @@
 	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
 	<meta name="description" content="">
 		<meta property="og:url" content="https://code.lol/post/">
-	<meta property="og:site_name" content="Codeless Code">
-	<meta property="og:title" content="Posts">
-	<meta property="og:description" content="Alice&#39;s personal blog about programming, math, and science.">
-	<meta property="og:locale" content="en_us">
-	<meta property="og:type" content="website">
-		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+  <meta property="og:site_name" content="Codeless Code">
+  <meta property="og:title" content="Posts">
+  <meta property="og:description" content="Alice&#39;s personal blog about programming, math, and science.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="website">
+    <meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
 
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="dns-prefetch" href="//fonts.googleapis.com">
@@ -79,6 +79,43 @@
 	<header class="main__header">
 		<h1 class="main__title">Posts</h1>
 	</header><article class="list__item post">
+	
+	<header class="list__header">
+		<h2 class="list__title post__title">
+			<a href="/post/programming/closed-form-ray-tracing/" rel="bookmark">
+			Closed-Form Ray Tracing
+			</a>
+		</h2>
+		<div class="list__meta meta">
+<div class="meta__item-datetime meta__item">
+	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2027-01-01T01:37:00-08:00">January 01, 2027</time></div></div>
+	</header>
+	<div class="content list__excerpt post__content clearfix">
+		<p>In lieu of marching, we are interested in deriving closed forms for a variety of constitutive structures and associated operators such that it becomes feasible to map from a camera ray <em>r</em> to its traversal distance <em>d</em> in one closed form step:</p>
+<div style="margin-bottom:1.25rem">
+<svg viewBox="0 -5 650 240" role="img" aria-label="A unit ray r leaves the camera, passes through a pixel on the image plane, and hits a surface at distance d from the camera. Only the part of the surface around the hit point is visible." style="display:block;width:100%;height:auto;font:italic 22px 'Times New Roman',Times,serif">
+<defs><radialGradient id="ray-fade" gradientUnits="userSpaceOnUse" cx="520" cy="70.3" r="62"><stop offset=".1" stop-color="#fff"/><stop offset=".55" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="ray-local" maskUnits="userSpaceOnUse" x="440" y="-10" width="160" height="160"><circle cx="520" cy="70.3" r="62" fill="url(#ray-fade)"/></mask></defs>
+<g mask="url(#ray-local)"><path d="M490 25C495 22 507 11 517 5C528 -0 541 -4 555 -7C570 -9 598 -17 604 -11C610 -4 595 19 594 34C593 48 594 62 597 77C601 92 620 112 614 121C608 131 575 128 558 133C542 139 527 145 514 153C501 161 487 185 480 181C473 177 471 146 470 129C469 112 470 95 473 78C477 60 487 34 490 25Z" fill="#e4e4e4"/><path d="M490 25C487 34 477 60 473 78C470 95 469 112 470 129C471 146 478 173 480 181M499 17C496 25 486 51 483 68C480 85 479 102 481 119C482 136 490 161 492 170M510 10C507 18 497 43 494 60C492 76 491 93 493 109C494 126 503 151 504 160M522 3C519 12 510 36 507 53C505 69 505 85 506 101C508 117 517 142 519 150M535 -2C533 6 524 31 522 47C519 62 519 78 522 94C524 110 533 134 535 142M550 -6C548 2 539 26 537 42C536 57 536 72 538 88C541 104 550 127 552 135M566 -8C565 -1 556 22 555 38C553 53 554 68 556 83C559 99 569 122 572 130M584 -10C583 -3 575 20 574 35C572 50 573 65 576 80C579 95 589 117 592 125M604 -11C602 -3 595 19 594 34C593 48 594 62 597 77C601 92 611 114 614 121M490 25C495 22 507 11 517 5C528 -0 541 -4 555 -7C570 -9 596 -10 604 -11M482 45C487 41 499 29 511 24C522 18 534 14 549 11C564 8 590 7 599 6M476 64C481 61 494 48 505 42C517 36 530 32 545 28C560 25 587 23 595 22M472 84C477 80 491 67 502 61C514 54 527 50 542 46C558 42 585 40 594 39M470 103C475 99 489 86 501 79C513 73 526 67 542 63C557 59 585 57 594 55M470 123C475 119 489 105 501 98C514 91 527 85 543 81C559 77 587 73 596 72M471 142C477 138 491 124 504 116C516 109 530 103 546 98C562 94 591 90 600 88M475 162C480 157 495 142 508 135C521 127 535 121 551 116C568 111 597 107 606 105M480 181C486 177 501 161 514 153C527 145 542 139 558 133C575 128 605 123 614 121" stroke="#666" fill="none"/></g>
+<path d="M60 172L225 101.5M60 172L275 82.5M60 172L275 158.5M60 172L225 177.5" stroke="#ccc" fill="none"/>
+<path d="M275 124.5L520 70.3" stroke="#000" stroke-width="1.5"/>
+<path d="M225 101.5L275 82.5V158.5L225 177.5Z" fill="#fff" fill-opacity=".85" stroke="#000"/>
+<path d="M235 97.7V173.7M245 93.9V169.9M255 90.1V166.1M265 86.3V162.3M225 116.7L275 97.7M225 131.9L275 112.9M225 147.1L275 128.1M225 162.3L275 143.3" stroke="#ccc" fill="none"/>
+<path d="M245 124.3L255 120.5V135.7L245 139.5Z" fill="#e22d30" fill-opacity=".25" stroke="#e22d30"/>
+<path d="M60 172L250 130" stroke="#000" stroke-width="1.5"/>
+<path d="M250 130L275 124.5" stroke="#000" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M60 172L139 154.5" stroke="#e22d30" stroke-width="3"/>
+<path d="M150 152.1L137.5 160.5L134.9 149.8Z" fill="#e22d30"/>
+<circle cx="60" cy="172" r="5"/><circle cx="250" cy="130" r="3"/><circle cx="520" cy="70.3" r="5"/>
+<path transform="translate(60 172) rotate(-12.47)" d="M0 52q0 12 14 12H221.5q14 0 14 12q0-12 14-12H457q14 0 14-12" stroke="#000" stroke-width="1.5" fill="none"/>
+<text x="102" y="146" fill="#e22d30" text-anchor="middle">r</text><text x="312" y="219" text-anchor="middle">d</text>
+</svg>
+</div>
+<p>This allows a fragment shader to efficiently compute the color of a screen pixel, by embedding the scene geometry in an algebraic structure. We therefore avoid storing per-vertex data, and can symbolically solve for gradients etc. that result in lighting and shadows that also avoid marching.</p>
+	</div>
+	<div class="list__footer clearfix">
+		<a class="list__footer-readmore btn" href="/post/programming/closed-form-ray-tracing/">Read more…</a>
+	</div>
+</article><article class="list__item post">
 	
 	<header class="list__header">
 		<h2 class="list__title post__title">
@@ -195,8 +232,7 @@ which I haven&rsquo;t yet been able to find.</p>
 	<div class="content list__excerpt post__content clearfix">
 		<p>The <code>hkt-toolbelt</code> library introduces kind reification - transforming abstract type-level functions into concrete runtime signatures. This enables point-free programming where compositions like <code>Pipe&lt;[Map&lt;Inc&gt;, Filter&lt;IsEven&gt;, Reduce&lt;Add&gt;]&gt;</code> become executable functions with 1:1 corresponding types. By bridging TypeScript&rsquo;s type system with runtime code, we can write type-level pipelines that are both type-safe and actually invokable.</p>
 <blockquote>
-<p>to <strong>reify:</strong> make (something abstract) more concrete or real.</p>
-</blockquote>
+<p>to <strong>reify:</strong> make (something abstract) more concrete or real.</p></blockquote>
 	</div>
 	<div class="list__footer clearfix">
 		<a class="list__footer-readmore btn" href="/post/programming/kind-reification/">Read more…</a>
@@ -255,24 +291,6 @@ which I haven&rsquo;t yet been able to find.</p>
 	<div class="list__footer clearfix">
 		<a class="list__footer-readmore btn" href="/post/programming/plugin-architecture/">Read more…</a>
 	</div>
-</article><article class="list__item post">
-	
-	<header class="list__header">
-		<h2 class="list__title post__title">
-			<a href="/post/programming/non-recursive-includes/" rel="bookmark">
-			A non-recursive type-level inclusion operator
-			</a>
-		</h2>
-		<div class="list__meta meta">
-<div class="meta__item-datetime meta__item">
-	<svg class="meta__icon icon icon-time" width="16" height="14" viewBox="0 0 30 28"><path d="M15 0a14 14 0 1 1 0 28 1 1 0 0 1 0-28m0 3a3 3 0 1 0 0 22 3 3 0 0 0 0-22m1 4h-2v8.4l6.8 4.4L22 18l-6-3.8z"/></svg><time class="meta__text" datetime="2022-08-27T16:37:21-07:00">August 27, 2022</time></div></div>
-	</header>
-	<div class="content list__excerpt post__content clearfix">
-		<p>A performance-optimized, non-recursive implementation of a type-level array inclusion operator in TypeScript. By leveraging tuple spread syntax and conditional types instead of recursive patterns, we achieve <code>Includes&lt;[1, 2, 3], 2&gt;</code> evaluation in O(1) type instantiation depth rather than O(n). This technique improves compile-time performance for large tuple operations, avoiding TypeScript&rsquo;s recursion depth limits while maintaining the same type-level guarantees.</p>
-	</div>
-	<div class="list__footer clearfix">
-		<a class="list__footer-readmore btn" href="/post/programming/non-recursive-includes/">Read more…</a>
-	</div>
 </article>
 </main>
 
@@ -294,11 +312,11 @@ which I haven&rsquo;t yet been able to find.</p>
 	<h4 class="widget__title">Recent Posts</h4>
 	<div class="widget__content">
 		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/closed-form-ray-tracing/">Closed-Form Ray Tracing</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
-			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
 		</ul>
 	</div>
 </div>
@@ -368,7 +386,7 @@ which I haven&rsquo;t yet been able to find.</p>
 	<div class="container footer__container flex">
 		
 		<div class="footer__copyright">
-			&copy; 2026 Codeless Code.
+			&copy; 2027 Codeless Code.
 			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
 		</div>
 	</div>

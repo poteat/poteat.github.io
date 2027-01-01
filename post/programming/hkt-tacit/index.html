@@ -7,19 +7,19 @@
 	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
 	<meta name="description" content="">
 		<meta property="og:url" content="https://code.lol/post/programming/hkt-tacit/">
-	<meta property="og:site_name" content="Codeless Code">
-	<meta property="og:title" content="Point-free Programming via HKTs">
-	<meta property="og:description" content="Implementing point-free (tacit) programming patterns in TypeScript using Higher Kinded Types to overcome traditional type system limitations. Point-free style eliminates explicit arguments, composing functions like pipe(map(inc), filter(isEven), reduce(add)) instead of x =&gt; x.map(inc).filter(isEven).reduce(add). Through HKT encodings, we achieve true tacit programming where type inference flows through the entire pipeline, enabling cleaner functional abstractions without sacrificing TypeScript’s type safety.">
-	<meta property="og:locale" content="en_us">
-	<meta property="og:type" content="article">
-		<meta property="article:section" content="post">
-		<meta property="article:published_time" content="2022-03-11T09:34:39-08:00">
-		<meta property="article:modified_time" content="2022-03-11T09:34:39-08:00">
-		<meta property="article:tag" content="Typescript">
-		<meta property="article:tag" content="Programming">
-		<meta property="article:tag" content="Type System">
-		<meta property="article:tag" content="Point-Free">
-		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+  <meta property="og:site_name" content="Codeless Code">
+  <meta property="og:title" content="Point-free Programming via HKTs">
+  <meta property="og:description" content="Implementing point-free (tacit) programming patterns in TypeScript using Higher Kinded Types to overcome traditional type system limitations. Point-free style eliminates explicit arguments, composing functions like pipe(map(inc), filter(isEven), reduce(add)) instead of x =&gt; x.map(inc).filter(isEven).reduce(add). Through HKT encodings, we achieve true tacit programming where type inference flows through the entire pipeline, enabling cleaner functional abstractions without sacrificing TypeScript’s type safety.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="post">
+    <meta property="article:published_time" content="2022-03-11T09:34:39-08:00">
+    <meta property="article:modified_time" content="2022-03-11T09:34:39-08:00">
+    <meta property="article:tag" content="Typescript">
+    <meta property="article:tag" content="Programming">
+    <meta property="article:tag" content="Type System">
+    <meta property="article:tag" content="Point-Free">
+    <meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
 
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="dns-prefetch" href="//fonts.googleapis.com">
@@ -121,7 +121,7 @@
 <p>For example, let us discuss the program that finds all strings in an array which are solely composed of lowercase letters, and joins them via a newline. We will demonstrate three approaches - the procedural approach, a naive functional approach, and finally a tacit approach.</p>
 <p><strong>Procedural approach</strong></p>
 <p>This code is limited in a number of ways - to draw a starker difference, I avoided language features such as iterator processing, regular expression usage, and string interpolation. My motivation is to show a spectrum of semantic compression across the three approaches.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> extractWords(array: <span style="color:#339;font-weight:bold">string</span>[]) {
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> extractWords(array: <span style="color:#339;font-weight:bold">string</span>[]) {
 </span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">const</span> words: <span style="color:#339;font-weight:bold">string</span>[] <span style="color:#333">=</span> [];
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">for</span> (<span style="color:#080;font-weight:bold">let</span> i <span style="color:#333">=</span> <span style="color:#00d;font-weight:bold">0</span>; i <span style="color:#333">&lt;</span> words.length; i<span style="color:#333">++</span>) {
@@ -155,21 +155,21 @@
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p><strong>Naive functional approach</strong></p>
 <p>Here we introduce chaining functional methods, as well as regular expression usage. This greatly compresses the procedure being done on a semantic level - instead of laying out each step, we are building up the approach via smaller building blocks.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> extractWords(array: <span style="color:#339;font-weight:bold">string</span>[]) {
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> extractWords(array: <span style="color:#339;font-weight:bold">string</span>[]) {
 </span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">return</span> array.filter((x) <span style="color:#333">=&gt;</span> <span style="color:#000;background-color:#fff0ff">/^[a-z]+$/</span>.matches(x)).join(<span style="background-color:#fff0f0">&#34;\n&#34;</span>);
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p><strong>Tacit approach</strong></p>
 <p>Finally, we arrive at the tacit approach, whereby the method is represented without any explicit reference to any parameters being acted upon. For those unfamiliar, this syntax can be strange and unapproachable - it is based on function composition from mathematics as well as &lsquo;currying&rsquo; to facilitate partial application.</p>
 <p>A staple of this methodology is the use of unbound single-parameter functions, e.g. <code>matches</code> - which first takes in a regular expression, and then takes in the string to attempt to match on.</p>
 <p>In general, to facilitate the approach, functions take in the most likely &lsquo;final&rsquo; parameter last. So in the case of join, the signature is <code>(delimiter) =&gt; (array) =&gt; string</code>.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractWords <span style="color:#333">=</span> flow(filter(matches(<span style="color:#000;background-color:#fff0ff">/^[a-z]$/</span>)), join(<span style="background-color:#fff0f0">&#34;\n&#34;</span>));
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractWords <span style="color:#333">=</span> flow(filter(matches(<span style="color:#000;background-color:#fff0ff">/^[a-z]$/</span>)), join(<span style="background-color:#fff0f0">&#34;\n&#34;</span>));
 </span></span></code></pre></div><p>On a type level, representing <code>flow</code> correctly can be fiendishly difficult - we need to validate that the output of <code>filter</code> matches the input of <code>join</code> - i.e. that each puzzle piece fits together correctly. This is even more difficult if <code>filter</code> is itself a generic.</p>
 <h2 id="2-type-level-programming">2. Type-Level Programming</h2>
 <p>The above implementations of our contrived procedure are of type <code>(string[]) =&gt; string</code>. Believe it or not, we can encode the logic of our procedure on the type level as well, in order to benefit from what approaches proof-level type safety.</p>
 <p>We will first approach this by annotating the <strong>naive functional</strong> approach, doing much of the work via pure types. We will explore why this is the <em>hard way</em>, and the benefits we receive via combining HKTs and tacit programming in terms of more tightly coupling the value and type systems.</p>
 <h3 id="21-the-hard-naive-way">2.1. The Hard (Naive) Way</h3>
 <p>We introduce a tuple generic to the above naive functional code, and then specify the return type in terms of a heretofor undefined parameterized type <code>ExtractWords</code>, in which we will encode our type-level logic.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> extractWords&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span><span style="color:#f00;background-color:#faa">[]</span>&gt;(array: <span style="color:#339;font-weight:bold">T</span>)<span style="color:#333">:</span> ExtractWords&lt;<span style="color:#070">T</span>&gt; {
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">function</span> extractWords&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span><span style="color:#f00;background-color:#faa">[]</span>&gt;(array: <span style="color:#339;font-weight:bold">T</span>)<span style="color:#333">:</span> ExtractWords&lt;<span style="color:#070">T</span>&gt; {
 </span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">return</span> array.filter((x) <span style="color:#333">=&gt;</span> <span style="color:#000;background-color:#fff0ff">/^[a-z]+$/</span>.matches(x)).join(<span style="background-color:#fff0f0">&#34;\n&#34;</span>);
 </span></span><span style="display:flex;"><span>}
 </span></span></code></pre></div><p><strong>Naive / hard type-level approach</strong></p>
@@ -193,7 +193,7 @@
 <li>Map</li>
 <li>Filter</li>
 </ul>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Equals&lt;<span style="color:#070">T</span>, <span style="color:#00c">U</span>&gt; <span style="color:#333">=</span> [T, U] <span style="color:#080;font-weight:bold">extends</span> [U, T] <span style="color:#333">?</span> <span style="color:#080;font-weight:bold">true</span> <span style="color:#333">:</span> <span style="color:#080;font-weight:bold">false</span>;
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Equals&lt;<span style="color:#070">T</span>, <span style="color:#00c">U</span>&gt; <span style="color:#333">=</span> [T, U] <span style="color:#080;font-weight:bold">extends</span> [U, T] <span style="color:#333">?</span> <span style="color:#080;font-weight:bold">true</span> <span style="color:#333">:</span> <span style="color:#080;font-weight:bold">false</span>;
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Assume&lt;<span style="color:#070">T</span>, <span style="color:#00c">U</span>&gt; <span style="color:#333">=</span> T <span style="color:#080;font-weight:bold">extends</span> U <span style="color:#333">?</span> T : <span style="color:#339;font-weight:bold">U</span>;
 </span></span><span style="display:flex;"><span>
@@ -218,17 +218,17 @@
 </span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> ExtractWords&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span><span style="color:#f00;background-color:#faa">[]</span>&gt; <span style="color:#333">=</span> Join&lt;<span style="color:#070">FilterIsLowercase</span>&lt;<span style="color:#070">T</span>&gt;, <span style="background-color:#fff0f0">&#34;\n&#34;</span>&gt;;
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#888">// &#34;foo\nbar\nqux&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Result <span style="color:#333">=</span> ExtractWords<span style="color:#333">&lt;</span>[<span style="background-color:#fff0f0">&#34;foo&#34;</span>, <span style="background-color:#fff0f0">&#34;bar&#34;</span>, <span style="background-color:#fff0f0">&#34;NOPE&#34;</span>, <span style="background-color:#fff0f0">&#34;qux&#34;</span>]<span style="color:#333">&gt;</span>;
+</span></span></span><span style="display:flex;"><span><span style="color:#888"></span><span style="color:#080;font-weight:bold">type</span> Result <span style="color:#333">=</span> ExtractWords<span style="color:#333">&lt;</span>[<span style="background-color:#fff0f0">&#34;foo&#34;</span>, <span style="background-color:#fff0f0">&#34;bar&#34;</span>, <span style="background-color:#fff0f0">&#34;NOPE&#34;</span>, <span style="background-color:#fff0f0">&#34;qux&#34;</span>]<span style="color:#333">&gt;</span>;
 </span></span></code></pre></div><h3 id="22-tacit-logic-via-hkts">2.2. Tacit Logic via HKTs</h3>
 <p>The alternative approach is to more align the type system with the value system using HKTs. In fact, representing functions as expressions allows the type system to fully encode complex type structure - as introduction of lambda expressions without generic type annotations will remove generic type safety.</p>
 <p>In this form, we get the best of <em>all</em> worlds, in that the type-level logic is fully implemented but there is no additional complexity or code required, aside from shared library utilities.</p>
 <p>We will start with constructing the library that encodes the constituent ideas that will be connected to form the overall algorithm.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> isLowercaseWord <span style="color:#333">=</span> flow(split(<span style="background-color:#fff0f0">&#34;&#34;</span>), every(includes(lowercaseLetters)));
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> isLowercaseWord <span style="color:#333">=</span> flow(split(<span style="background-color:#fff0f0">&#34;&#34;</span>), every(includes(lowercaseLetters)));
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractWords <span style="color:#333">=</span> flow(filter(isLowercaseWord), join(<span style="background-color:#fff0f0">&#34;\n&#34;</span>));
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#888">// &#34;foo\nbar\nqux&#34;
-</span></span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> result <span style="color:#333">=</span> extractWords([<span style="background-color:#fff0f0">&#34;foo&#34;</span>, <span style="background-color:#fff0f0">&#34;bar&#34;</span>, <span style="background-color:#fff0f0">&#34;NOPE&#34;</span>, <span style="background-color:#fff0f0">&#34;qux&#34;</span>]);
+</span></span></span><span style="display:flex;"><span><span style="color:#888"></span><span style="color:#080;font-weight:bold">const</span> result <span style="color:#333">=</span> extractWords([<span style="background-color:#fff0f0">&#34;foo&#34;</span>, <span style="background-color:#fff0f0">&#34;bar&#34;</span>, <span style="background-color:#fff0f0">&#34;NOPE&#34;</span>, <span style="background-color:#fff0f0">&#34;qux&#34;</span>]);
 </span></span></code></pre></div><p>With the atomic composable elements used above (e.g. <code>flow</code>, <code>split</code>, <code>every</code>, etc.) we can minimally (and tacitly) define the underlying process in code. Because each function is capable of being composed on the type level (via arbitrarily kinded types), we get the underlying sophisticated type constructs &ldquo;for free&rdquo; in user-land.</p>
 <p>Potential practical applications for this would be type-level parsing for use in embeddable type-safe DSLs - there is safety and usabibility value in having embedded languages connect to their host languages in a type-safe way.</p>
 <h2 id="3-addendum-library">3. Addendum: Library</h2>
@@ -238,7 +238,7 @@
 <p>These are covered in higher detail in my previous article, <a href="https://code.lol/post/programming/higher-kinded-types/">Higher Kinded Types in Typescript</a>. Suffice to say, these are the fundamental abstractions that facilitate the construction and application of HKTs.</p>
 <p>The underlying approach is to use a field type on a class as a formal parameter, and a class method to act as the operation being performed. We can then &lsquo;apply&rsquo; this operation by supplying the type at a later point.</p>
 <p>We are very fortunate that the class typing system happens to work this way - this allows us arbitrary power in expressing higher-kinded types.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> GenericFunction <span style="color:#333">=</span> (...x: <span style="color:#339;font-weight:bold">never</span>[]) <span style="color:#333">=&gt;</span> <span style="color:#339;font-weight:bold">unknown</span>;
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> GenericFunction <span style="color:#333">=</span> (...x: <span style="color:#339;font-weight:bold">never</span>[]) <span style="color:#333">=&gt;</span> <span style="color:#339;font-weight:bold">unknown</span>;
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">abstract</span> <span style="color:#080;font-weight:bold">class</span> HKT {
 </span></span><span style="display:flex;"><span>  <span style="color:#080;font-weight:bold">readonly</span> _1?: <span style="color:#339;font-weight:bold">unknown</span>;
@@ -256,7 +256,7 @@
 <p>The core concept of composition of the HKT level allows for tacit representation of type-level logic.</p>
 <p>The central implementation is based on <code>Compose</code>, which takes in a variadic amount of HKTs and returns a new HKT that is the composition of the input HKTs. Because function composition between <code>F</code> and <code>G</code> is <code>F(G(x))</code>, the <code>Compose</code> operator executes functions from right to left.</p>
 <p>Because right-to-left logic is a little harder to understand, we use <code>Flow</code> instead which works left-to-right.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Compose&lt;<span style="color:#070">HKTs</span> <span style="color:#00c">extends</span> <span style="color:#00c">HKT</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">X</span>&gt; <span style="color:#333">=</span> HKTs <span style="color:#080;font-weight:bold">extends</span> []
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Compose&lt;<span style="color:#070">HKTs</span> <span style="color:#00c">extends</span> <span style="color:#00c">HKT</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">X</span>&gt; <span style="color:#333">=</span> HKTs <span style="color:#080;font-weight:bold">extends</span> []
 </span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> X
 </span></span><span style="display:flex;"><span>  : <span style="color:#339;font-weight:bold">HKTs</span> <span style="color:#080;font-weight:bold">extends</span> [<span style="color:#080;font-weight:bold">infer</span> Head, ...<span style="color:#080;font-weight:bold">infer</span> Tail]
 </span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> Apply&lt;<span style="color:#070">Assume</span>&lt;<span style="color:#070">Head</span>, <span style="color:#00c">HKT</span>&gt;, <span style="color:#00c">Compose</span>&lt;<span style="color:#070">Assume</span>&lt;<span style="color:#070">Tail</span>, <span style="color:#00c">HKT</span><span style="color:#f00;background-color:#faa">[]</span>&gt;, <span style="color:#00c">X</span>&gt;&gt;
@@ -275,7 +275,7 @@
 <p>Implicit type inference can be achieved through a special trick in Typescript. Specifically, this is when literal strings, tuples, and objects are interpreted as if they were annotated with <code>as const</code>, even without that annotation.</p>
 <p>The trick is to define a more or less &lsquo;universal&rsquo; type that we can use to specify a type constraint on parameters.</p>
 <p>This recursive type constraint is checked by the compiler, which results in parameter types being narrowed as much as possible. This is a convenience for the general approach, but not particularly necessary as a fundamental idea.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> InferredType <span style="color:#333">=</span>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> InferredType <span style="color:#333">=</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#333">|</span> <span style="color:#339;font-weight:bold">string</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#333">|</span> <span style="color:#339;font-weight:bold">number</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#333">|</span> <span style="color:#080;font-weight:bold">boolean</span>
@@ -292,7 +292,7 @@
 </span></span></code></pre></div><h3 id="34-value-level-apply">3.4. Value-level Apply</h3>
 <p>The HKT-level apply represents the actualization of a particular HKT with a given value. As we will see next, this isn&rsquo;t always needed due to other conveniences introduced, but is valuable from a pedaogic perspective.</p>
 <p>The value-level implementation was elided as it&rsquo;s not necessary to show the type-level mechanics of this approach in general. Of course, it has also been written to automatically infer the most narrow interpretation of its parameters possible.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">export</span> <span style="color:#080;font-weight:bold">declare</span> <span style="color:#080;font-weight:bold">function</span> apply&lt;<span style="color:#070">H</span> <span style="color:#00c">extends</span> <span style="color:#00c">typeof</span> <span style="color:#00c">HKT</span>&gt;(
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">export</span> <span style="color:#080;font-weight:bold">declare</span> <span style="color:#080;font-weight:bold">function</span> apply&lt;<span style="color:#070">H</span> <span style="color:#00c">extends</span> <span style="color:#00c">typeof</span> <span style="color:#00c">HKT</span>&gt;(
 </span></span><span style="display:flex;"><span>  h: <span style="color:#339;font-weight:bold">H</span>
 </span></span><span style="display:flex;"><span>)<span style="color:#333">:</span> &lt;<span style="color:#070">X</span>&gt;(
 </span></span><span style="display:flex;"><span>  x: <span style="color:#339;font-weight:bold">InferredType</span> <span style="color:#333">|</span> Assume&lt;<span style="color:#070">X</span>, <span style="color:#00c">InferredType</span>&gt; <span style="color:#333">|</span> [...Assume&lt;<span style="color:#070">X</span>, <span style="color:#00c">InferredTuple</span>&gt;]
@@ -301,7 +301,7 @@
 <p>Normally to &lsquo;apply&rsquo; a type parameter to a corresponding HKT, we would need to explicitly call either <code>Apply</code> (on the type level), or the similar value-level function <code>apply</code>. This is a bit verbose, and can be avoided by annotating each HKT with a &lsquo;callable&rsquo; interface.</p>
 <p>Here, the <code>build</code> function takes in a HKT and makes it directly callable via adding a generic callable interface to its type signature using a type-level intersection.</p>
 <p>Finally, we utilize the inference utilities so that all parameters are narrowed as much as possible.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> InstanceOf&lt;<span style="color:#070">T</span>&gt; <span style="color:#333">=</span> T <span style="color:#080;font-weight:bold">extends</span> <span style="color:#080;font-weight:bold">new</span> (...args: <span style="color:#339;font-weight:bold">unknown</span>[]) <span style="color:#333">=&gt;</span> <span style="color:#080;font-weight:bold">infer</span> R <span style="color:#333">?</span> R : <span style="color:#339;font-weight:bold">never</span>;
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> InstanceOf&lt;<span style="color:#070">T</span>&gt; <span style="color:#333">=</span> T <span style="color:#080;font-weight:bold">extends</span> <span style="color:#080;font-weight:bold">new</span> (...args: <span style="color:#339;font-weight:bold">unknown</span>[]) <span style="color:#333">=&gt;</span> <span style="color:#080;font-weight:bold">infer</span> R <span style="color:#333">?</span> R : <span style="color:#339;font-weight:bold">never</span>;
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">declare</span> <span style="color:#080;font-weight:bold">function</span> build&lt;<span style="color:#070">H</span> <span style="color:#00c">extends</span> <span style="color:#00c">typeof</span> <span style="color:#00c">HKT</span>&gt;(
 </span></span><span style="display:flex;"><span>  hkt: <span style="color:#339;font-weight:bold">H</span>
@@ -316,9 +316,8 @@
 <p>For now, the value-level runtime code is not provided - although it should be quite simple to implement.</p>
 <p>This is a core engine of the approach, and the basis of implementing larger more complicated type-level logic.</p>
 <blockquote>
-<p>Note: This type-level implementation does not check or account for mismatching HKT functions - i.e. it does not check that the output of parameter N - 1 is a subtype of the input of parameter N.</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> MapInstanceOf&lt;<span style="color:#070">T</span>&gt; <span style="color:#333">=</span> {
+<p>Note: This type-level implementation does not check or account for mismatching HKT functions - i.e. it does not check that the output of parameter N - 1 is a subtype of the input of parameter N.</p></blockquote>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> MapInstanceOf&lt;<span style="color:#070">T</span>&gt; <span style="color:#333">=</span> {
 </span></span><span style="display:flex;"><span>  [key <span style="color:#080;font-weight:bold">in</span> <span style="color:#080;font-weight:bold">keyof</span> T]<span style="color:#333">:</span> InstanceOf&lt;<span style="color:#070">T</span><span style="color:#f00;background-color:#faa">[</span><span style="color:#00c">key</span><span style="color:#f00;background-color:#faa">]</span>&gt;;
 </span></span><span style="display:flex;"><span>};
 </span></span><span style="display:flex;"><span>
@@ -331,7 +330,7 @@
 </span></span><span style="display:flex;"><span>  );
 </span></span></code></pre></div><h3 id="37-hkt-level-split">3.7. HKT-level Split</h3>
 <p>The following code is a simple example of a HKT-level split. The <code>Split</code> type is itself a pretty standard first order type, implemented recursively. The interesting part is the <code>split</code> runtime wrapper, which encodes the type of the split in such a way it can be composed arbitrarily deeply later.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Split<span style="color:#333">&lt;</span>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Split<span style="color:#333">&lt;</span>
 </span></span><span style="display:flex;"><span>  S <span style="color:#080;font-weight:bold">extends</span> <span style="color:#339;font-weight:bold">string</span>,
 </span></span><span style="display:flex;"><span>  Delimiter <span style="color:#080;font-weight:bold">extends</span> <span style="color:#339;font-weight:bold">string</span> <span style="color:#333">=</span> <span style="background-color:#fff0f0">&#34;&#34;</span>
 </span></span><span style="display:flex;"><span><span style="color:#333">&gt;</span> <span style="color:#333">=</span> S <span style="color:#080;font-weight:bold">extends</span> <span style="background-color:#fff0f0">`</span><span style="background-color:#eee">${</span><span style="color:#080;font-weight:bold">infer</span> Head<span style="background-color:#eee">}${</span>Delimiter<span style="background-color:#eee">}${</span><span style="color:#080;font-weight:bold">infer</span> Tail<span style="background-color:#eee">}</span><span style="background-color:#fff0f0">`</span>
@@ -348,7 +347,7 @@
 </span></span><span style="display:flex;"><span>  );
 </span></span></code></pre></div><h3 id="38-hkt-level-join">3.8. HKT-level join</h3>
 <p>Similar to the above, the <code>Join</code> type is itself a first order type, with a corresponding runtime wrapper.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Join&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">D</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span>&gt; <span style="color:#333">=</span> T <span style="color:#080;font-weight:bold">extends</span> []
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Join&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">D</span> <span style="color:#00c">extends</span> <span style="color:#00c">string</span>&gt; <span style="color:#333">=</span> T <span style="color:#080;font-weight:bold">extends</span> []
 </span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> <span style="background-color:#fff0f0">&#34;&#34;</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#333">:</span> T <span style="color:#080;font-weight:bold">extends</span> [<span style="color:#080;font-weight:bold">infer</span> Head, ...<span style="color:#080;font-weight:bold">infer</span> Tail]
 </span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> <span style="background-color:#fff0f0">`</span><span style="background-color:#eee">${</span>Assume&lt;<span style="color:#070">Head</span>, <span style="color:#00c">string</span>&gt;<span style="background-color:#eee">}${</span>Tail <span style="color:#080;font-weight:bold">extends</span> [] <span style="color:#333">?</span> <span style="background-color:#fff0f0">&#34;&#34;</span> <span style="color:#333">:</span> D<span style="background-color:#eee">}${</span>Join<span style="color:#333">&lt;</span>
@@ -366,9 +365,8 @@
 </span></span></code></pre></div><h3 id="hkt-level-includes">HKT-level includes</h3>
 <p>We introduce a &lsquo;includes&rsquo; type-level function. Notably, the <code>Includes</code> method has unique properties, in that it defines a subtype relationship. That is, <code>string[]</code> includes &lsquo;foo&rsquo; in this relationship, because &lsquo;foo&rsquo; is a subtype of <code>string</code>.</p>
 <blockquote>
-<p><strong>Note:</strong> An alternative definition could be provided based on the aspect of string equality (i.e. two types X and Y are equal if and only if X exends Y and Y extends X). This is not necessary in our case however.</p>
-</blockquote>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Includes&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">readonly</span> <span style="color:#00c">unknown</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">X</span>&gt; <span style="color:#333">=</span> X <span style="color:#080;font-weight:bold">extends</span> T[<span style="color:#339;font-weight:bold">number</span>]
+<p><strong>Note:</strong> An alternative definition could be provided based on the aspect of string equality (i.e. two types X and Y are equal if and only if X exends Y and Y extends X). This is not necessary in our case however.</p></blockquote>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> Includes&lt;<span style="color:#070">T</span> <span style="color:#00c">extends</span> <span style="color:#00c">readonly</span> <span style="color:#00c">unknown</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">X</span>&gt; <span style="color:#333">=</span> X <span style="color:#080;font-weight:bold">extends</span> T[<span style="color:#339;font-weight:bold">number</span>]
 </span></span><span style="display:flex;"><span>  <span style="color:#333">?</span> <span style="color:#080;font-weight:bold">true</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#333">:</span> <span style="color:#080;font-weight:bold">false</span>;
 </span></span><span style="display:flex;"><span>
@@ -381,7 +379,7 @@
 </span></span><span style="display:flex;"><span>  );
 </span></span></code></pre></div><h3 id="hkt-level-array-manipulation">HKT-level Array Manipulation</h3>
 <p>Below we have a collection of HKTs that are useful for manipulating arrays - <code>map</code>, <code>filter</code>, and <code>every</code>.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> MapTuple&lt;<span style="color:#070">X</span> <span style="color:#00c">extends</span> <span style="color:#00c">readonly</span> <span style="color:#00c">unknown</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">F</span> <span style="color:#00c">extends</span> <span style="color:#00c">HKT</span>&gt; <span style="color:#333">=</span> {
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">type</span> MapTuple&lt;<span style="color:#070">X</span> <span style="color:#00c">extends</span> <span style="color:#00c">readonly</span> <span style="color:#00c">unknown</span><span style="color:#f00;background-color:#faa">[]</span>, <span style="color:#00c">F</span> <span style="color:#00c">extends</span> <span style="color:#00c">HKT</span>&gt; <span style="color:#333">=</span> {
 </span></span><span style="display:flex;"><span>  [K <span style="color:#080;font-weight:bold">in</span> <span style="color:#080;font-weight:bold">keyof</span> X]<span style="color:#333">:</span> Apply&lt;<span style="color:#070">F</span>, <span style="color:#00c">X</span><span style="color:#f00;background-color:#faa">[</span><span style="color:#00c">K</span><span style="color:#f00;background-color:#faa">]</span>&gt;;
 </span></span><span style="display:flex;"><span>};
 </span></span><span style="display:flex;"><span>
@@ -486,11 +484,11 @@
 	<h4 class="widget__title">Recent Posts</h4>
 	<div class="widget__content">
 		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/closed-form-ray-tracing/">Closed-Form Ray Tracing</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
-			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
 		</ul>
 	</div>
 </div>
@@ -560,7 +558,7 @@
 	<div class="container footer__container flex">
 		
 		<div class="footer__copyright">
-			&copy; 2026 Codeless Code.
+			&copy; 2027 Codeless Code.
 			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
 		</div>
 	</div>
@@ -568,6 +566,7 @@
 	</div>
 <script async defer src="/js/menu.js"></script>
 
+<script type="text/x-mathjax-config">MathJax.Hub.Config({ "HTML-CSS": { availableFonts: [], webFont: "TeX" } });</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
 </body>
 </html>

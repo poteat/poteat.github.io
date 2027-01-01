@@ -7,18 +7,18 @@
 	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
 	<meta name="description" content="">
 		<meta property="og:url" content="https://code.lol/post/programming/jsx-hkt/">
-	<meta property="og:site_name" content="Codeless Code">
-	<meta property="og:title" content="Higher-kinded types in declarative JSX syntax">
-	<meta property="og:description" content="I’ve oft thought JSX an under-utilized syntax. In the current day, JSX is cruelly relegated to frontend component architectures. In my view, there’s much to explore re using JSX as a way to represent other interesting things.">
-	<meta property="og:locale" content="en_us">
-	<meta property="og:type" content="article">
-		<meta property="article:section" content="post">
-		<meta property="article:published_time" content="2026-01-24T23:39:00-08:00">
-		<meta property="article:modified_time" content="2026-01-24T23:39:00-08:00">
-		<meta property="article:tag" content="Typescript">
-		<meta property="article:tag" content="Programming">
-		<meta property="article:tag" content="Type System">
-		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+  <meta property="og:site_name" content="Codeless Code">
+  <meta property="og:title" content="Higher-kinded types in declarative JSX syntax">
+  <meta property="og:description" content="I’ve oft thought JSX an under-utilized syntax. In the current day, JSX is cruelly relegated to frontend component architectures. In my view, there’s much to explore re using JSX as a way to represent other interesting things.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="post">
+    <meta property="article:published_time" content="2026-01-24T23:39:00-08:00">
+    <meta property="article:modified_time" content="2026-01-24T23:39:00-08:00">
+    <meta property="article:tag" content="Typescript">
+    <meta property="article:tag" content="Programming">
+    <meta property="article:tag" content="Type System">
+    <meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
 
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="dns-prefetch" href="//fonts.googleapis.com">
@@ -97,29 +97,29 @@ to explore re using JSX as a way to represent other interesting things.</p>
 primarily as syntactic sugar for <code>React.createElement</code>.</p>
 <p>JSX is composed of three parts:</p>
 <table>
-	<thead>
-			<tr>
-					<th>Part</th>
-					<th>Description</th>
-			</tr>
-	</thead>
-	<tbody>
-			<tr>
-					<td>Tag</td>
-					<td>The component being rendered</td>
-			</tr>
-			<tr>
-					<td>Props</td>
-					<td>A key-value object representing attributes for the component</td>
-			</tr>
-			<tr>
-					<td>Children</td>
-					<td>An array of nodes that in some sense are &lsquo;contained&rsquo; by the Tag</td>
-			</tr>
-	</tbody>
+  <thead>
+      <tr>
+          <th>Part</th>
+          <th>Description</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Tag</td>
+          <td>The component being rendered</td>
+      </tr>
+      <tr>
+          <td>Props</td>
+          <td>A key-value object representing attributes for the component</td>
+      </tr>
+      <tr>
+          <td>Children</td>
+          <td>An array of nodes that in some sense are &lsquo;contained&rsquo; by the Tag</td>
+      </tr>
+  </tbody>
 </table>
 <p>The below snippet illustrates the placement of these elements:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span>&lt;<span style="color:#070">Card</span> <span style="color:#888">/* &lt;-- tag */</span>
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span>&lt;<span style="color:#070">Card</span> <span style="color:#888">/* &lt;-- tag */</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#00c">elevation</span><span style="color:#333">=</span>{<span style="color:#00d;font-weight:bold">2</span>}
 </span></span><span style="display:flex;"><span>  <span style="color:#00c">rounded</span>
 </span></span><span style="display:flex;"><span>  <span style="color:#00c">padding</span><span style="color:#333">=</span><span style="background-color:#fff0f0">&#34;lg&#34;</span>
@@ -129,7 +129,7 @@ primarily as syntactic sugar for <code>React.createElement</code>.</p>
 </span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">CardBody</span> /&gt;
 </span></span><span style="display:flex;"><span>&lt;/<span style="color:#070">Card</span>&gt;
 </span></span></code></pre></div><p>As well, here is the desugared React form:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span>React.createElement(
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span>React.createElement(
 </span></span><span style="display:flex;"><span>  Card,
 </span></span><span style="display:flex;"><span>  { elevation: <span style="color:#339;font-weight:bold">2</span>, rounded: <span style="color:#339;font-weight:bold">true</span>, padding<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;lg&#34;</span>, onClick: <span style="color:#339;font-weight:bold">handler</span> },
 </span></span><span style="display:flex;"><span>  React.createElement(CardHeader, <span style="color:#080;font-weight:bold">null</span>),
@@ -159,7 +159,7 @@ any aficionado of Lodash or Ramda can also say). However, I recently got
 type-safe compiler patching and language server patching working - and I have to
 say I find the result eminently comprehensible comparatively when using
 <a href="https://github.com/poteat/hkt-toolbelt">hkt-toolbelt</a>:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractRouteParams <span style="color:#333">=</span> (
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractRouteParams <span style="color:#333">=</span> (
 </span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">Kind.lazyPipe</span>&gt;
 </span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">String.split</span>&gt;{<span style="background-color:#fff0f0">&#34;/&#34;</span>}&lt;/<span style="color:#070">String.split</span>&gt;
 </span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">List.filter</span>&gt;
@@ -174,7 +174,7 @@ say I find the result eminently comprehensible comparatively when using
 </span></span><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> result <span style="color:#333">=</span> extractRouteParams(<span style="background-color:#fff0f0">&#34;/users/:userId/posts/:postId&#34;</span>);
 </span></span><span style="display:flex;"><span><span style="color:#888">//    ^?       [&#34;userId&#34;, &#34;postId&#34;]
 </span></span></span></code></pre></div><p>In comparison, the non-JSX representation of the above is:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractRouteParams <span style="color:#333">=</span> Kind.lazyPipe([
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> extractRouteParams <span style="color:#333">=</span> Kind.lazyPipe([
 </span></span><span style="display:flex;"><span>  <span style="color:#007020">String</span>.split(<span style="background-color:#fff0f0">&#34;/&#34;</span>),
 </span></span><span style="display:flex;"><span>  List.filter(<span style="color:#007020">String</span>.startsWith(<span style="background-color:#fff0f0">&#34;:&#34;</span>)),
 </span></span><span style="display:flex;"><span>  List.map(<span style="color:#007020">String</span>.tail),
@@ -185,7 +185,7 @@ type level.</p>
 <h3 id="branching-example">Branching example</h3>
 <p>Here, we demonstrate a type-level pipeline for converting words into &lsquo;pig latin&rsquo;
 form.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> LengthGreaterThanOne <span style="color:#333">=</span> (
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-tsx" data-lang="tsx"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> LengthGreaterThanOne <span style="color:#333">=</span> (
 </span></span><span style="display:flex;"><span>  &lt;<span style="color:#070">Kind.pipe</span>&gt;
 </span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">String.length</span> /&gt;
 </span></span><span style="display:flex;"><span>    &lt;<span style="color:#070">NaturalNumber.isGreaterThan</span>&gt;{<span style="color:#00d;font-weight:bold">1</span>}&lt;/<span style="color:#070">NaturalNumber.isGreaterThan</span>&gt;
@@ -220,7 +220,7 @@ form.</p>
 </span></span><span style="display:flex;"><span>);
 </span></span><span style="display:flex;"><span>
 </span></span><span style="display:flex;"><span>pigLatinWord(<span style="background-color:#fff0f0">&#34;hello&#34;</span>); <span style="color:#888">// &#34;ellohay&#34;
-</span></span></span><span style="display:flex;"><span>pigLatinWord(<span style="background-color:#fff0f0">&#34;a&#34;</span>); <span style="color:#888">// &#34;a&#34;
+</span></span></span><span style="display:flex;"><span><span style="color:#888"></span>pigLatinWord(<span style="background-color:#fff0f0">&#34;a&#34;</span>); <span style="color:#888">// &#34;a&#34;
 </span></span></span></code></pre></div><h2 id="final-words">Final words</h2>
 <p>I&rsquo;m just a fan of representing point-free structure declaratively - there&rsquo;s a
 sort of code-as-data lispiness to it. Because a lot of point-free semantics is
@@ -272,11 +272,11 @@ about transformation / composition, this form seems quite natural.</p>
 	<h4 class="widget__title">Recent Posts</h4>
 	<div class="widget__content">
 		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/closed-form-ray-tracing/">Closed-Form Ray Tracing</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
-			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
 		</ul>
 	</div>
 </div>
@@ -346,7 +346,7 @@ about transformation / composition, this form seems quite natural.</p>
 	<div class="container footer__container flex">
 		
 		<div class="footer__copyright">
-			&copy; 2026 Codeless Code.
+			&copy; 2027 Codeless Code.
 			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
 		</div>
 	</div>
@@ -354,6 +354,7 @@ about transformation / composition, this form seems quite natural.</p>
 	</div>
 <script async defer src="/js/menu.js"></script>
 
+<script type="text/x-mathjax-config">MathJax.Hub.Config({ "HTML-CSS": { availableFonts: [], webFont: "TeX" } });</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
 </body>
 </html>

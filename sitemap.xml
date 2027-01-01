@@ -3,18 +3,24 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://code.lol/categories/</loc>
-    <lastmod>2026-01-24T23:39:00-08:00</lastmod>
+    <lastmod>2027-01-01T01:37:00-08:00</lastmod>
+  </url><url>
+    <loc>https://code.lol/post/programming/closed-form-ray-tracing/</loc>
+    <lastmod>2027-01-01T01:37:00-08:00</lastmod>
   </url><url>
     <loc>https://code.lol/</loc>
-    <lastmod>2026-01-24T23:39:00-08:00</lastmod>
+    <lastmod>2027-01-01T01:37:00-08:00</lastmod>
   </url><url>
-    <loc>https://code.lol/post/programming/jsx-hkt/</loc>
-    <lastmod>2026-01-24T23:39:00-08:00</lastmod>
+    <loc>https://code.lol/categories/mathematics/</loc>
+    <lastmod>2027-01-01T01:37:00-08:00</lastmod>
   </url><url>
     <loc>https://code.lol/post/</loc>
-    <lastmod>2026-01-24T23:39:00-08:00</lastmod>
+    <lastmod>2027-01-01T01:37:00-08:00</lastmod>
   </url><url>
     <loc>https://code.lol/categories/programming/</loc>
+    <lastmod>2027-01-01T01:37:00-08:00</lastmod>
+  </url><url>
+    <loc>https://code.lol/post/programming/jsx-hkt/</loc>
     <lastmod>2026-01-24T23:39:00-08:00</lastmod>
   </url><url>
     <loc>https://code.lol/tags/programming/</loc>
@@ -69,9 +75,6 @@
     <lastmod>2023-02-07T23:17:12-08:00</lastmod>
   </url><url>
     <loc>https://code.lol/tags/functional-programming/</loc>
-    <lastmod>2022-12-08T22:58:35-08:00</lastmod>
-  </url><url>
-    <loc>https://code.lol/categories/mathematics/</loc>
     <lastmod>2022-12-08T22:58:35-08:00</lastmod>
   </url><url>
     <loc>https://code.lol/tags/number-theory/</loc>

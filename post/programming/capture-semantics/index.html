@@ -7,19 +7,19 @@
 	<script>(function(d,e){d[e]=d[e].replace("no-js","js");})(document.documentElement,"className");</script>
 	<meta name="description" content="">
 		<meta property="og:url" content="https://code.lol/post/programming/capture-semantics/">
-	<meta property="og:site_name" content="Codeless Code">
-	<meta property="og:title" content="Capture Semantics">
-	<meta property="og:description" content="As part of my efforts on ts-unify, I needed a way to represent ‘capturing’ and transforming values in a data structure from one form to another. This article elucidates those extraction semantics.">
-	<meta property="og:locale" content="en_us">
-	<meta property="og:type" content="article">
-		<meta property="article:section" content="post">
-		<meta property="article:published_time" content="2025-10-08T11:09:09-07:00">
-		<meta property="article:modified_time" content="2025-10-08T11:09:09-07:00">
-		<meta property="article:tag" content="Programming">
-		<meta property="article:tag" content="Ast">
-		<meta property="article:tag" content="Meta">
-		<meta property="article:tag" content="Codemod">
-		<meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
+  <meta property="og:site_name" content="Codeless Code">
+  <meta property="og:title" content="Capture Semantics">
+  <meta property="og:description" content="As part of my efforts on ts-unify, I needed a way to represent ‘capturing’ and transforming values in a data structure from one form to another. This article elucidates those extraction semantics.">
+  <meta property="og:locale" content="en_us">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="post">
+    <meta property="article:published_time" content="2025-10-08T11:09:09-07:00">
+    <meta property="article:modified_time" content="2025-10-08T11:09:09-07:00">
+    <meta property="article:tag" content="Programming">
+    <meta property="article:tag" content="Ast">
+    <meta property="article:tag" content="Meta">
+    <meta property="article:tag" content="Codemod">
+    <meta property="og:image" content="https://code.lol/img/art/riding-digital-waves.png">
 
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="dns-prefetch" href="//fonts.googleapis.com">
@@ -98,7 +98,7 @@ semantics.</p>
 <h2 id="basic-capturing">Basic capturing</h2>
 <p>The capture primitive <code>$</code> represents a particlar value to capture from a
 structure.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
@@ -112,7 +112,7 @@ fulfilled by <code>null</code> or <code>undefined</code>, as long as the key is 
 ignored.</p>
 <h3 id="multiple-captures">Multiple captures</h3>
 <p>Multiple capture keys simply separately add to the capture bag:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
@@ -124,7 +124,7 @@ ignored.</p>
 <p>If one capture term with a particular name is present in multiple places in the
 shape pattern, this represents a constraint that the two instances must be the
 same deeply equivalent value.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>(<span style="background-color:#fff0f0">&#34;age&#34;</span>),
@@ -139,7 +139,7 @@ value.</p>
 <p>If the capture term is named equivalently to its corresponding key, we may elide
 the invocation of <code>$</code> and leave it as a bare function. The matching engine then
 will implicitly bind that key&rsquo;s value to the corresponding bag entry.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    age: <span style="color:#339;font-weight:bold">$</span>,
@@ -149,7 +149,7 @@ will implicitly bind that key&rsquo;s value to the corresponding bag entry.</p>
 <h2 id="array-element-capture-position">Array element capture position</h2>
 <p>Tuple and array elements may be captured by emplacing the capture term in the
 appropriate slot:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    inventory<span style="color:#333">:</span> [$(<span style="background-color:#fff0f0">&#34;item&#34;</span>)],
@@ -164,7 +164,7 @@ and &ldquo;extract that element into &lsquo;item&rsquo;&rdquo; - so the resultan
 <h2 id="spread-array-elements">Spread array elements</h2>
 <p>The capture primitive may be used in an array spread case to extract out
 subarrays.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    inventory<span style="color:#333">:</span> [...$(<span style="background-color:#fff0f0">&#34;items&#34;</span>), <span style="background-color:#fff0f0">&#34;pencil&#34;</span>],
@@ -180,7 +180,7 @@ capture bag.</p>
 <h2 id="object-spread-captures">Object spread captures</h2>
 <p>The capture primitive <code>$</code> may also be used in an object spread position. This
 assigns all non-pattern-specified keys into the specified capture term.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    ...$(<span style="background-color:#fff0f0">&#34;attrs&#34;</span>),
@@ -190,7 +190,7 @@ assigns all non-pattern-specified keys into the specified capture term.</p>
 <code>person</code> except for <code>&quot;name&quot;</code>.</p>
 <h3 id="implicit-object-spread-capture">Implicit object spread capture</h3>
 <p>The <code>$</code> primitive may also be used as a bare object spread.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match({
 </span></span><span style="display:flex;"><span>  person<span style="color:#333">:</span> {
 </span></span><span style="display:flex;"><span>    name<span style="color:#333">:</span> <span style="background-color:#fff0f0">&#34;Alice&#34;</span>,
 </span></span><span style="display:flex;"><span>    ...$,
@@ -201,14 +201,14 @@ resultant capture bag.</p>
 <h2 id="full-wildcard">Full wildcard</h2>
 <p>If an explicitly named capture is used directly without being on a subobject,
 that entire object is supplied on the given capture key:</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match($(<span style="background-color:#fff0f0">&#34;stuff&#34;</span>));
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match($(<span style="background-color:#fff0f0">&#34;stuff&#34;</span>));
 </span></span></code></pre></div><p>In line with the other examples, the capture bag becomes <code>{ stuff }</code>, where
 <code>stuff</code> has a value of whatever is passed in.</p>
 <h3 id="implicit-full-wildcard">Implicit full wildcard</h3>
 <p>If a bare <code>$</code> primitive is used, then all keys and values present on the
 provided object becomes entries on the capture bag - in other words, the value
 provided becomes the capture bag itself.</p>
-<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match($);
+<div class="highlight"><pre tabindex="0" style="background-color:#fff;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-ts" data-lang="ts"><span style="display:flex;"><span><span style="color:#080;font-weight:bold">const</span> matcher <span style="color:#333">=</span> match($);
 </span></span></code></pre></div><p>So in this case, if <code>{ person: { name: &quot;Alice&quot;, age: 200 }}</code> is provided, then
 the underlying capture bag has key <code>&quot;person&quot;</code> with that value.</p>
 <h1 id="destination-transforms">Destination transforms</h1>
@@ -265,11 +265,11 @@ correspondence. So a matching pattern can be alternatively interpreted to
 	<h4 class="widget__title">Recent Posts</h4>
 	<div class="widget__content">
 		<ul class="widget__list">
+			<li class="widget__item"><a class="widget__link" href="/post/programming/closed-form-ray-tracing/">Closed-Form Ray Tracing</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/jsx-hkt/">Higher-kinded types in declarative JSX syntax</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/react-jotai-mvc/">Declarative MVC via Jotai &amp; React</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/capture-semantics/">Capture Semantics</a></li>
 			<li class="widget__item"><a class="widget__link" href="/post/programming/towards-declarative-ast-transformation/">Towards type-aware declarative codemods via unification</a></li>
-			<li class="widget__item"><a class="widget__link" href="/post/programming/llm-injection/">Variational Selector Text Stenography</a></li>
 		</ul>
 	</div>
 </div>
@@ -339,7 +339,7 @@ correspondence. So a matching pattern can be alternatively interpreted to
 	<div class="container footer__container flex">
 		
 		<div class="footer__copyright">
-			&copy; 2026 Codeless Code.
+			&copy; 2027 Codeless Code.
 			<span class="footer__copyright-credits">Generated with <a href="https://gohugo.io/" rel="nofollow noopener" target="_blank">Hugo</a> and <a href="https://github.com/Vimux/Mainroad/" rel="nofollow noopener" target="_blank">Mainroad</a> theme.</span>
 		</div>
 	</div>
@@ -347,6 +347,7 @@ correspondence. So a matching pattern can be alternatively interpreted to
 	</div>
 <script async defer src="/js/menu.js"></script>
 
+<script type="text/x-mathjax-config">MathJax.Hub.Config({ "HTML-CSS": { availableFonts: [], webFont: "TeX" } });</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.6/MathJax.js?config=TeX-AMS-MML_HTMLorMML" async></script>
 </body>
 </html>
