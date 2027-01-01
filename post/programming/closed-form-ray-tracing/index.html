@@ -9,8 +9,7 @@
 		<meta property="og:url" content="https://code.lol/post/programming/closed-form-ray-tracing/">
   <meta property="og:site_name" content="Codeless Code">
   <meta property="og:title" content="Closed-Form Ray Tracing">
-  <meta property="og:description" content="In lieu of marching, we are interested in deriving closed forms for a variety of constitutive structures and associated operators such that it becomes feasible to map from a camera ray r to its traversal distance d in one closed form step:
-rd This allows a fragment shader to efficiently compute the color of a screen pixel, by embedding the scene geometry in an algebraic structure. We therefore avoid storing per-vertex data, and can symbolically solve for gradients etc. that result in lighting and shadows that also avoid marching.">
+  <meta property="og:description" content="In lieu of marching, we are interested in deriving closed forms for a variety of constitutive structures and associated operators such that it becomes feasible to map from a camera ray r to its traversal distance d in one closed form step.">
   <meta property="og:locale" content="en_us">
   <meta property="og:type" content="article">
     <meta property="article:section" content="post">
@@ -2270,7 +2269,7 @@ fn shade(at: vec2f) -> vec3f {
 (async () => {
   const root = document.currentScript.parentElement, canvas = root.querySelector('canvas'), notes = root.querySelectorAll('span');
   const rest = [-0.5804, -0.1422]; // the same axis as the other demos at rest, while the pointer is elsewhere
-  let light = rest, target = rest, gone = 0, rolls = false, draw = () => {}, time = () => {}; // gone is the angle that the balls have gone around
+  let pending = 0, light = rest, target = rest, gone = 0, rolls = false, draw = () => {}, time = () => {}; // gone is the angle that the balls have gone around
   const size = () => { const k = Math.min(devicePixelRatio || 1, 2); canvas.width = 2 * Math.max(1, Math.round(canvas.clientWidth * k / 2)); canvas.height = Math.max(1, Math.round(canvas.clientHeight * k)); };
   const ms = v => Number(v.toPrecision(2)) + ' ms';
   const code = `
@@ -2712,68 +2711,86 @@ fn luma(at: vec2f) -> f32 { return dot(textureSampleLevel(first, linear, at / u.
   await new Promise(near => new IntersectionObserver((all, watch) => { if (all.some(e => e.isIntersecting)) { watch.disconnect(); near(); } }, { rootMargin: '400px' }).observe(canvas));
   const adapter = await navigator.gpu?.requestAdapter().catch(() => null);
   if (adapter) {
-    const device = await adapter.requestDevice(), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
-    context.configure({ device, format });
-    const module = device.createShaderModule({ code });
-    const buffer = device.createBuffer({ size: 40, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
-    const layout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }] });
-    const group = device.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer } }] });
-    const linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
-    const layout2 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }, { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
-    const pipeline = (entryPoint, layout, face) => device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }), vertex: { module }, fragment: { module, entryPoint, targets: [{ format }] }, ...face && { depthStencil: { format: 'stencil8', stencilFront: face, stencilBack: face } } });
-    // the stencil is 1 where a pixel is kept, and 0 where the slower shader has to draw it
-    const edges = { compare: 'not-equal' };
-    const [keep, ...pipelines] = await Promise.all([pipeline('keep', layout2, { passOp: 'replace' }), pipeline('single', layout), pipeline('marched', layout), pipeline('closed', layout2, edges), pipeline('sampled', layout2, edges), pipeline('fxaa', layout2)]);
-    const [single, marched, closed, smooth, sampled] = pipelines.map(pipeline => ({ pipeline }));
-    Object.assign(closed, { before: single, edges: true }); Object.assign(smooth, { before: marched, edges: true }); sampled.before = smooth;
-    // draws one version into the left or the right half of a texture
-    const render = (encoder, texture, v, right = 0) => {
-      const size = [canvas.width / 2, canvas.height];
-      if (v.before) { // needs that picture first
-        if (v.first?.width !== size[0] || v.first.height !== size[1]) {
-          v.first = device.createTexture({ size, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
-          v.group = device.createBindGroup({ layout: layout2, entries: [{ binding: 0, resource: { buffer } }, { binding: 1, resource: v.first.createView() }, { binding: 2, resource: linear }] });
+    const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+    const start = async (adapter, requiredFeatures) => {
+      const device = await adapter.requestDevice({ requiredFeatures });
+      const module = device.createShaderModule({ code });
+      const buffer = device.createBuffer({ size: 40, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      const layout = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }] });
+      const group = device.createBindGroup({ layout, entries: [{ binding: 0, resource: { buffer } }] });
+      const linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+      const layout2 = device.createBindGroupLayout({ entries: [{ binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: {} }, { binding: 1, visibility: GPUShaderStage.FRAGMENT, texture: {} }, { binding: 2, visibility: GPUShaderStage.FRAGMENT, sampler: {} }] });
+      const pipeline = (entryPoint, layout, face) => device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }), vertex: { module }, fragment: { module, entryPoint, targets: [{ format }] }, ...face && { depthStencil: { format: 'stencil8', stencilFront: face, stencilBack: face } } });
+      // the stencil is 1 where a pixel is kept, and 0 where the slower shader has to draw it
+      const edges = { compare: 'not-equal' };
+      const [keep, ...pipelines] = await Promise.all([pipeline('keep', layout2, { passOp: 'replace' }), pipeline('single', layout), pipeline('marched', layout), pipeline('closed', layout2, edges), pipeline('sampled', layout2, edges), pipeline('fxaa', layout2)]);
+      const [single, marched, closed, smooth, sampled] = pipelines.map(pipeline => ({ pipeline }));
+      Object.assign(closed, { before: single, edges: true }); Object.assign(smooth, { before: marched, edges: true }); sampled.before = smooth;
+      // draws one version into the left or the right half of a texture
+      const render = (encoder, texture, v, right = 0, timestampWrites) => {
+        const size = [canvas.width / 2, canvas.height];
+        if (v.before) { // needs that picture first
+          if (v.first?.width !== size[0] || v.first.height !== size[1]) {
+            v.stencils = {};
+            v.first = device.createTexture({ size, format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
+            v.group = device.createBindGroup({ layout: layout2, entries: [{ binding: 0, resource: { buffer } }, { binding: 1, resource: v.first.createView() }, { binding: 2, resource: linear }] });
+          }
+          if (v.edges) v.stencils[texture.width] ||= device.createTexture({ size: [texture.width, texture.height], format: 'stencil8', usage: GPUTextureUsage.RENDER_ATTACHMENT });
+          render(encoder, v.first, v.before);
         }
-        if (v.edges && (v.stencil?.width !== texture.width || v.stencil.height !== texture.height)) v.stencil = device.createTexture({ size: [texture.width, texture.height], format: 'stencil8', usage: GPUTextureUsage.RENDER_ATTACHMENT });
-        render(encoder, v.first, v.before);
-      }
-      const pass = encoder.beginRenderPass({ colorAttachments: [{ view: texture.createView(), loadOp: right ? 'load' : 'clear', storeOp: 'store' }], ...v.edges && { depthStencilAttachment: { view: v.stencil.createView(), stencilLoadOp: 'clear', stencilStoreOp: 'discard' } } });
-      pass.setViewport(right * size[0], 0, ...size, 0, 1); pass.setBindGroup(0, v.group || group);
-      if (v.edges) { pass.setStencilReference(1); pass.setPipeline(keep); pass.draw(3); }
-      pass.setPipeline(v.pipeline); pass.draw(3); pass.end();
-    };
-    rolls = true;
-    draw = () => {
-      // the inner ring stands still, and the outer one rolls the balls along. it touches them at 0.85 + 0.19 from the center
-      device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width / 2, canvas.height, ...light, ...[gone, gone * (0.85 / 0.19 - 1)].flatMap(a => [Math.cos(a), Math.sin(a)]), gone * (2 * 0.85 / 1.04 - 1) % (2 * Math.PI), 0]));
-      const encoder = device.createCommandEncoder(), texture = context.getCurrentTexture();
-      render(encoder, texture, closed); render(encoder, texture, sampled, 1);
-      device.queue.submit([encoder.finish()]);
-      return device.queue.onSubmittedWorkDone();
-    };
-    // draws each version off screen, enough times to measure, while the picture waits. an empty run shows how long the browser takes to answer
-    time = async () => {
-      const texture = device.createTexture({ size: [canvas.width / 2, canvas.height], format, usage: GPUTextureUsage.RENDER_ATTACHMENT }), best = [];
-      const run = async (version, n) => {
-        const encoder = device.createCommandEncoder();
-        for (let i = 0; i < n; i++) render(encoder, texture, version);
-        hold = true;
-        await device.queue.onSubmittedWorkDone();
-        const start = performance.now();
-        device.queue.submit([encoder.finish()]);
-        await device.queue.onSubmittedWorkDone();
-        const t = performance.now() - start;
-        hold = false; await new Promise(requestAnimationFrame);
-        return t;
+        const pass = encoder.beginRenderPass({ colorAttachments: [{ view: texture.createView(), loadOp: right ? 'load' : 'clear', storeOp: 'store' }], ...timestampWrites && { timestampWrites }, ...v.edges && { depthStencilAttachment: { view: v.stencils[texture.width].createView(), stencilLoadOp: 'clear', stencilStoreOp: 'discard' } } });
+        pass.setViewport(right * size[0], 0, ...size, 0, 1); pass.setBindGroup(0, v.group || group);
+        if (v.edges) { pass.setStencilReference(1); pass.setPipeline(keep); pass.draw(3); }
+        pass.setPipeline(v.pipeline); pass.draw(3); pass.end();
       };
-      const empty = Math.min(await run(closed, 0), await run(closed, 0), await run(closed, 0));
-      for (const version of [closed, sampled, single, marched]) for (let n = 1, tries = 0, t = Infinity; tries < 3;) {
-        t = Math.min(t, await run(version, n) - empty);
-        if (t < 10 && n < 256) { n *= 4; tries = 0; t = Infinity; } else if (++tries === 3) best.push(Math.max(t, 0) / n);
-      }
-      texture.destroy();
-      notes[0].innerHTML = ms(best[0]) + ' with symbolic AA<br>' + ms(best[2]) + ' without'; notes[1].innerHTML = ms(best[1]) + ' with adaptive 2x SSAA + FXAA<br>' + ms(best[3]) + ' without';
+      // the inner ring stands still, and the outer one rolls the balls along. it touches them at 0.85 + 0.19 from the center
+      const pose = () => device.queue.writeBuffer(buffer, 0, new Float32Array([canvas.width / 2, canvas.height, ...light, ...[gone, gone * (0.85 / 0.19 - 1)].flatMap(a => [Math.cos(a), Math.sin(a)]), gone * (2 * 0.85 / 1.04 - 1) % (2 * Math.PI), 0]));
+      draw = () => {
+        pose();
+        const encoder = device.createCommandEncoder(), texture = context.getCurrentTexture();
+        render(encoder, texture, closed); render(encoder, texture, sampled, 1);
+        device.queue.submit([encoder.finish()]);
+        return device.queue.onSubmittedWorkDone();
+      };
+      // draws each version off screen, between frames, and reads the GPU's own clock: from the end of one picture to the end of n more.
+      time = async () => {
+        if (!requiredFeatures.length) return;
+        const versions = [closed, sampled, single, marched], rounds = 11, count = 8 * (rounds + 1);
+        // one set for all the times, because a Mac only allows a few sets at once
+        const querySet = device.createQuerySet({ type: 'timestamp', count }), clock = device.createBuffer({ size: 256 * (rounds + 1), usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+        const size = [canvas.width / 2, canvas.height], texture = device.createTexture({ size, format, usage: GPUTextureUsage.RENDER_ATTACHMENT }), draws = [1, 1, 1, 1];
+        const run = async round => {
+          for (const i of [0, 1, 2, 3]) {
+            await new Promise(requestAnimationFrame);
+            if (canvas.height !== size[1] || canvas.width / 2 !== size[0]) throw 'resized';
+            const encoder = device.createCommandEncoder(), at = 8 * round + 2 * i;
+            for (let n = 0; n <= draws[i]; n++) render(encoder, texture, versions[i], 0, n === 0 || n === draws[i] ? { querySet, endOfPassWriteIndex: at + (n && 1) } : undefined);
+            device.queue.submit([encoder.finish()]);
+            if (draws[i] === 1) await device.queue.onSubmittedWorkDone(); // a slow GPU gets to finish each one first
+          }
+        };
+        const read = async (from, to) => { // the time for one picture, for each version and round
+          const copy = device.createBuffer({ size: 64 * (to - from), usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }), encoder = device.createCommandEncoder();
+          encoder.resolveQuerySet(querySet, 8 * from, 8 * (to - from), clock, 0); encoder.copyBufferToBuffer(clock, 0, copy, 0, copy.size);
+          device.queue.submit([encoder.finish()]); await copy.mapAsync(GPUMapMode.READ);
+          const t = new BigInt64Array(copy.getMappedRange());
+          return draws.map((n, i) => Array.from({ length: to - from }, (_, r) => Number(t[8 * r + 2 * i + 1] - t[8 * r + 2 * i]) / 1e6 / n));
+        };
+        try {
+          await run(0);
+          (await read(0, 1)).forEach(([t], i) => { draws[i] = Math.min(16, Math.max(1, Math.round(4 / t))); }); // about 4 ms at a time
+          for (let round = 1; round <= rounds; round++) await run(round);
+          const typical = (await read(1, rounds + 1)).map(list => list.sort((a, b) => a - b)[rounds >> 1]);
+          if (typical.every(t => t > 0)) {
+            notes[0].innerHTML = ms(typical[0]) + ' with symbolic AA<br>' + ms(typical[2]) + ' without'; notes[1].innerHTML = ms(typical[1]) + ' with adaptive 2x SSAA + FXAA<br>' + ms(typical[3]) + ' without';
+          }
+        } catch (e) { if (e === 'resized') setTimeout(time, 1000); } finally { for (const used of [querySet, clock, texture]) used.destroy(); }
+      };
+      context.configure({ device, format }); rolls = true; pending = 0;
+      // if the clock costs us the GPU, go on without it
+      device.lost.then(async () => { const adapter = requiredFeatures.length && await navigator.gpu.requestAdapter(); if (adapter) { await start(adapter, []); redraw(); } });
     };
+    await start(adapter, adapter.features.has('timestamp-query') ? ['timestamp-query'] : []);
   } else { // no WebGPU: the same formulas, one pixel and one ray at a time, which is too slow to move the balls
     const context = canvas.getContext('2d'), { sqrt, abs, acos, atan2, cos, sin, cbrt, floor, round, hypot, max, min, sign, PI } = Math, tau = 2 * PI;
     const rings = [[0.45, 0.7], [1, 1.25]], turn = 0.85, h = 0.28, N = 10, R = 0.19, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit = v => { const m = hypot(...v); return v.map(a => a / m); };
@@ -2829,16 +2846,17 @@ fn luma(at: vec2f) -> f32 { return dot(textureSampleLevel(first, linear, at / u.
     draw = () => { half(solve, 0); half(march, canvas.width / 2); };
     time = () => { [solve, march].forEach((f, i) => { notes[i].textContent = ms(Math.min(...[0, 0, 0].map(() => half(f, i * canvas.width / 2)))) + ' with one ray, without WebGPU'; }); };
   }
-  let queued = false, wanted = false, pending = 0, last = 0, seen = false, timed = false, hold = false;
+  let queued = false, wanted = false, most = 6, last = 0, seen = false, timed = false;
   const far = () => Math.hypot(target[0] - light[0], target[1] - light[1]) > 0.002, moving = () => rolls && seen;
   const frame = now => {
     queued = false;
-    if (pending < 6 && !hold) { // never more than six frames at once on the GPU
+    if (pending < most) { // some browsers only look every 100 ms whether a frame is done, so let more wait as long as the GPU keeps up
       wanted = false;
       light = far() ? light.map((v, i) => v + 0.25 * (target[i] - v)) : target;
       if (moving()) gone += 0.5 * Math.min(now - last, 100) / 1000;
       last = now; pending++;
-      Promise.resolve(draw()).finally(() => pending--);
+      const sent = performance.now();
+      Promise.resolve(draw()).finally(() => { pending = Math.max(pending - 1, 0); most = performance.now() - sent < 200 ? Math.min(most + 1, 30) : Math.max(most >> 1, 2); });
     }
     if (wanted || moving() || far()) redraw();
   };
@@ -2846,7 +2864,7 @@ fn luma(at: vec2f) -> f32 { return dot(textureSampleLevel(first, linear, at / u.
   new ResizeObserver(() => { size(); redraw(); }).observe(canvas);
   new IntersectionObserver(all => {
     seen = all[all.length - 1].isIntersecting;
-    if (seen && !timed) { timed = true; setTimeout(async () => { try { await time(); } finally { hold = false; redraw(); } }, 1000); }
+    if (seen && !timed) { timed = true; setTimeout(time, 1000); }
     redraw();
   }).observe(canvas);
   canvas.addEventListener('pointermove', e => { const b = canvas.getBoundingClientRect(), w = b.width / 2, x = (e.clientX - b.left) % w; target = [(2 * x - w) / b.height, 1 - 2 * (e.clientY - b.top) / b.height]; redraw(); });
